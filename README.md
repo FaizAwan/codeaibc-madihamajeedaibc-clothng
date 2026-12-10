@@ -1,2 +1,5 @@
-# codeaibc-madihamajeedaibc-clothng
-Clothng by madiha
+# Clothng
+
+Built by **madiha** with CodeAIBC Studio.
+
+Live website: https://codeaibc.commandercity.org/madihamajeedaibc/clothng/

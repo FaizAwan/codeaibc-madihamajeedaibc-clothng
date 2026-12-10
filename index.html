@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Outfitly — timeless style and unmatched elegance. Luxury fashion for men and women.">
+  <title>Outfitly | Timeless Style. Unmatched Elegance.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="page-home">
+
+  <div class="page-loader" id="pageLoader">
+    <div class="loader-logo">Outfitly</div>
+    <div class="loader-line"></div>
+  </div>
+
+  <div id="site-header"></div>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero" aria-label="Campaign">
+      <div class="hero-media">
+        <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?q=80&w=2070&auto=format&fit=crop" alt="Model in a tailored ivory coat">
+      </div>
+      <div class="hero-overlay"></div>
+      <div class="hero-content">
+        <p class="eyebrow reveal">The Autumn Edition</p>
+        <h1 class="hero-title reveal">TIMELESS STYLE.<br>UNMATCHED ELEGANCE.</h1>
+        <div class="hero-actions reveal">
+          <a href="shop.html" class="btn btn-primary">Shop Now</a>
+          <a href="shop.html?collection=luxury" class="btn btn-ghost">Explore Collection</a>
+        </div>
+      </div>
+      <div class="scroll-cue" aria-hidden="true"><span></span></div>
+    </section>
+
+    <!-- FEATURED COLLECTIONS -->
+    <section class="section">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="eyebrow">Curated</p>
+          <h2>Featured Collections</h2>
+        </header>
+        <div class="collections-grid">
+          <a href="shop.html?collection=women" class="collection-card reveal">
+            <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?q=80&w=1600&auto=format&fit=crop" alt="Women's collection">
+            <div class="collection-label"><span>Women</span><small>Explore</small></div>
+          </a>
+          <a href="shop.html?collection=men" class="collection-card reveal">
+            <img src="https://images.unsplash.com/photo-1507679799987-c73779587ccf?q=80&w=1600&auto=format&fit=crop" alt="Men's collection">
+            <div class="collection-label"><span>Men</span><small>Explore</small></div>
+          </a>
+          <a href="shop.html?collection=formal" class="collection-card reveal">
+            <img src="https://images.unsplash.com/photo-1594938298603-c8148c4dae35?q=80&w=1600&auto=format&fit=crop" alt="Formal wear">
+            <div class="collection-label"><span>Formal</span><small>Explore</small></div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- BEST SELLERS -->
+    <section class="section section-tint">
+      <div class="container">
+        <header class="section-head section-head-row reveal">
+          <div>
+            <p class="eyebrow">Most Loved</p>
+            <h2>Best Sellers</h2>
+          </div>
+          <a href="shop.html?sort=best" class="link-underline">View all</a>
+        </header>
+        <div class="product-grid" id="bestSellers"></div>
+      </div>
+    </section>
+
+    <!-- NEW ARRIVALS -->
+    <section class="section">
+      <div class="container">
+        <header class="section-head section-head-row reveal">
+          <div>
+            <p class="eyebrow">Just Landed</p>
+            <h2>New Arrivals</h2>
+          </div>
+          <a href="shop.html?sort=new" class="link-underline">View all</a>
+        </header>
+        <div class="product-grid" id="newArrivals"></div>
+      </div>
+    </section>
+
+    <!-- BRAND STORY -->
+    <section class="story">
+      <div class="story-media reveal">
+        <img src="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?q=80&w=1600&auto=format&fit=crop" alt="Atelier detail">
+      </div>
+      <div class="story-text reveal">
+        <p class="eyebrow">Our Story</p>
+        <h2>Craft that outlasts the season.</h2>
+        <p>Outfitly began in a small atelier with one conviction: that clothing should be made slowly, cut with precision and worn for a lifetime. Every piece is designed in restraint, finished by hand and chosen to age beautifully.</p>
+        <a href="about.html" class="btn btn-outline">Discover Our Philosophy</a>
+      </div>
+    </section>
+
+    <!-- TESTIMONIALS -->
+    <section class="section section-dark">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="eyebrow">Clients</p>
+          <h2>Words from our community</h2>
+        </header>
+        <div class="testimonials">
+          <blockquote class="testimonial reveal">
+            <p>"The cashmere coat is the most refined thing I own. It feels like it was made for me alone."</p>
+            <cite>— Amelia R., London</cite>
+          </blockquote>
+          <blockquote class="testimonial reveal">
+            <p>"Impeccable tailoring and service. Outfitly has become my wardrobe's foundation."</p>
+            <cite>— Daniel K., New York</cite>
+          </blockquote>
+          <blockquote class="testimonial reveal">
+            <p>"Quiet luxury at its finest. Every detail speaks of care and patience."</p>
+            <cite>— Sofia M., Milan</cite>
+          </blockquote>
+        </div>
+      </div>
+    </section>
+
+    <!-- NEWSLETTER -->
+    <section class="section newsletter">
+      <div class="container narrow reveal">
+        <p class="eyebrow">Private Access</p>
+        <h2>Join the Outfitly List</h2>
+        <p class="muted">Early access to new collections, private events and a 10% welcome offer.</p>
+        <form id="newsletterForm" class="newsletter-form" novalidate>
+          <div class="field">
+            <input type="email" id="newsletterEmail" placeholder="Your email address" autocomplete="email" required>
+            <span class="field-error" id="newsletterError"></span>
+          </div>
+          <button type="submit" class="btn btn-primary">Subscribe</button>
+        </form>
+        <p class="form-success" id="newsletterSuccess" hidden>Thank you. Your welcome code is OUTFIT10.</p>
+      </div>
+    </section>
+
+    <!-- INSTAGRAM GALLERY -->
+    <section class="gallery-section">
+      <header class="section-head center reveal">
+        <p class="eyebrow">@outfitly</p>
+        <h2>Worn in the wild</h2>
+      </header>
+      <div class="gallery-grid">
+        <img class="reveal" src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?q=80&w=800&auto=format&fit=crop" alt="Fashion look">
+        <img class="reveal" src="https://images.unsplash.com/photo-1496747611176-843222e1e57c?q=80&w=800&auto=format&fit=crop" alt="Fashion look">
+        <img class="reveal" src="https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?q=80&w=800&auto=format&fit=crop" alt="Fashion look">
+        <img class="reveal" src="https://images.unsplash.com/photo-1551488831-00ddcb6c6bd3?q=80&w=800&auto=format&fit=crop" alt="Fashion look">
+        <img class="reveal" src="https://images.unsplash.com/photo-1434389677669-e08b4cac3105?q=80&w=800&auto=format&fit=crop" alt="Fashion look">
+        <img class="reveal" src="https://images.unsplash.com/photo-1475180098004-ca77a66827be?q=80&w=800&auto=format&fit=crop" alt="Fashion look">
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>
