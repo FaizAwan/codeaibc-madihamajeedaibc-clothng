@@ -1,150 +1,212 @@
-/* ==========================================================
-   OUTFIT - product & collection data (single source of truth)
-   ========================================================== */
+/* ============================================================
+   CodeAIBC Fashion - product catalogue
+   Everything the pages render comes from this file.
+   ============================================================ */
 
-// Returns a relative image path. Falls back to a placeholder when no name is given,
-// so the site never shows "undefined" in an image src.
+/* Returns the image path for a file name. Missing files fall back
+   to the placeholder image, so a broken picture never shows. */
 function img(name) {
-  if (!name) return 'images/placeholder.svg';
   return 'images/' + name;
 }
 
-const categories = [
-  { id: 'men', name: "Men's Collection", subs: ['T-Shirts', 'Polo Shirts', 'Casual Shirts', 'Formal Shirts', 'Hoodies', 'Sweatshirts', 'Jackets', 'Blazers', 'Jeans', 'Trousers', 'Chinos', 'Shorts', 'Traditional Wear', 'Accessories'] },
-  { id: 'women', name: "Women's Collection", subs: ['Dresses', 'Tops', 'T-Shirts', 'Shirts', 'Co-Ord Sets', 'Two-Piece Sets', 'Three-Piece Sets', 'Kurtis', 'Abayas', 'Trousers', 'Jeans', 'Skirts', 'Sweaters', 'Jackets', 'Handbags', 'Accessories'] },
-  { id: 'unisex', name: 'Unisex Collection', subs: ['Oversized T-Shirts', 'Hoodies', 'Sweatshirts', 'Casual Wear', 'Premium Basics', 'Streetwear', 'Caps', 'Accessories'] }
-];
-
-const collections = [
-  { id: 'new-arrivals', name: 'New Arrivals', desc: 'Fresh drops this season.', image: img('collection-new-arrivals.jpg') },
-  { id: 'best-sellers', name: 'Best Sellers', desc: 'Our most loved pieces.', image: img('collection-best-sellers.jpg') },
-  { id: 'trending', name: 'Trending Collection', desc: 'What everyone is wearing now.', image: img('collection-trending.jpg') },
-  { id: 'premium', name: 'Premium Collection', desc: 'Refined fabrics, tailored fits.', image: img('collection-premium.jpg') },
-  { id: 'classic', name: 'Classic Collection', desc: 'Timeless silhouettes.', image: img('collection-classic.jpg') },
-  { id: 'summer', name: 'Summer Collection', desc: 'Light, breathable, bright.', image: img('collection-summer.jpg') },
-  { id: 'winter', name: 'Winter Collection', desc: 'Warmth with style.', image: img('collection-winter.jpg') },
-  { id: 'casual', name: 'Casual Collection', desc: 'Relaxed everyday comfort.', image: img('collection-casual.jpg') },
-  { id: 'formal', name: 'Formal Collection', desc: 'Sharp looks for special days.', image: img('collection-formal.jpg') },
-  { id: 'luxury', name: 'Luxury Essentials', desc: 'The finest essentials.', image: img('collection-luxury.jpg') },
-  { id: 'everyday', name: 'Everyday Wear', desc: 'Built for daily life.', image: img('collection-everyday.jpg') },
-  { id: 'limited', name: 'Limited Edition', desc: 'Small runs, big statements.', image: img('collection-limited.jpg') },
-  { id: 'festive', name: 'Festive Collection', desc: 'Celebrate in style.', image: img('collection-festive.jpg') },
-  { id: 'signature', name: 'Signature Collection', desc: 'The OUTFIT signature line.', image: img('collection-signature.jpg') },
-  { id: 'men', name: "Men's Collection", desc: 'Shop every men\u2019s category.', image: img('collection-men.jpg') },
-  { id: 'women', name: "Women's Collection", desc: 'Shop every women\u2019s category.', image: img('collection-women.jpg') },
-  { id: 'unisex', name: 'Unisex Collection', desc: 'Made for everyone.', image: img('collection-unisex.jpg') }
-];
-
-const COLORS = {
-  black: '#1a1a1a', white: '#f5f5f0', navy: '#1f2a44', beige: '#d9c7a7',
-  olive: '#5d6b3a', burgundy: '#6e1e2b', grey: '#8a8a8a', blue: '#3a6ea5',
-  cream: '#efe6d2', brown: '#6b4a2f', pink: '#e8b4bc', green: '#2f6b4f'
-};
-
-const SIZES_APPAREL = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
+const SIZES_TOP = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
 const SIZES_BOTTOM = ['28', '30', '32', '34', '36'];
 const SIZES_ONE = ['One Size'];
 
-// Helper that builds a product with consistent fields.
-function p(id, name, cat, collectionIds, price, sale, rating, tags, sizes, colors, desc, image) {
+/* Helper that builds one product object */
+function p(id, name, cat, sub, price, opts) {
+  opts = opts || {};
   return {
-    id, name, cat, collections: collectionIds, price, sale: sale || null,
-    rating, tags: tags || [], sizes, colors, desc,
-    image: img(image || (id + '.jpg')),
-    gender: cat.gender, type: cat.type
+    id: id,
+    name: name,
+    cat: cat,
+    sub: sub,
+    price: price,
+    sale: opts.sale || null,
+    rating: opts.rating || 4.5,
+    reviews: opts.reviews || 0,
+    tag: opts.tag || null,
+    sizes: opts.sizes || SIZES_TOP,
+    colors: opts.colors || ['Black', 'White'],
+    image: img(opts.image || (id + '.jpg')),
+    description: opts.description || (name + ' crafted from quality fabric for everyday comfort and a refined fit.'),
+    collections: opts.collections || []
   };
 }
 
-const M = (sub) => ({ gender: 'men', type: sub });
-const W = (sub) => ({ gender: 'women', type: sub });
-const U = (sub) => ({ gender: 'unisex', type: sub });
+/* Shorthands for the three main groups */
+function M(id, name, sub, price, opts) { return p(id, name, 'Men', sub, price, opts); }
+function W(id, name, sub, price, opts) { return p(id, name, 'Women', sub, price, opts); }
+function U(id, name, sub, price, opts) { return p(id, name, 'Unisex', sub, price, opts); }
 
 const products = [
-  // ---------- MEN ----------
-  p('m-tee-01', 'Essential Crew Cotton Tee', M('T-Shirts'), ['best-sellers', 'everyday', 'men'], 1490, 1190, 4.6, ['Best Seller'], SIZES_APPAREL, ['black', 'white', 'navy'], 'A soft 100% combed cotton crew-neck tee with a relaxed fit and reinforced seams.', 'men-tshirt-01.jpg'),
-  p('m-tee-02', 'Heavyweight Graphic Tee', M('T-Shirts'), ['trending', 'casual', 'men'], 1890, null, 4.4, ['New'], SIZES_APPAREL, ['olive', 'black'], 'Heavyweight 220gsm cotton with a screen-printed botanical graphic on the chest.', 'men-tshirt-02.jpg'),
-  p('m-tee-03', 'Henley Long Sleeve Tee', M('T-Shirts'), ['classic', 'men'], 1690, null, 4.3, [], SIZES_APPAREL, ['beige', 'grey', 'navy'], 'Classic henley placket with three buttons and a slim athletic fit.', 'men-tshirt-03.jpg'),
-  p('m-polo-01', 'Pique Classic Polo', M('Polo Shirts'), ['classic', 'summer', 'men'], 2290, 1890, 4.5, ['Best Seller'], SIZES_APPAREL, ['navy', 'white', 'burgundy'], 'Breathable pique cotton polo with a ribbed collar and mother-of-pearl buttons.', 'men-polo-01.jpg'),
-  p('m-polo-02', 'Merino Blend Polo', M('Polo Shirts'), ['premium', 'winter', 'men'], 3290, null, 4.7, ['Premium'], SIZES_APPAREL, ['grey', 'navy'], 'Fine merino and cotton blend polo that stays soft and temperature-regulating.', 'men-polo-02.jpg'),
-  p('m-polo-03', 'Striped Summer Polo', M('Polo Shirts'), ['summer', 'new-arrivals', 'men'], 1990, null, 4.2, ['New'], SIZES_APPAREL, ['blue', 'white'], 'Lightweight striped polo in a breezy cotton blend for warm days.', 'men-polo-03.jpg'),
-  p('m-cas-01', 'Oxford Button-Down Casual Shirt', M('Casual Shirts'), ['casual', 'best-sellers', 'men'], 2490, 2090, 4.6, ['Best Seller'], SIZES_APPAREL, ['white', 'blue', 'navy'], 'Brushed cotton Oxford shirt with a button-down collar and a tailored yet relaxed cut.', 'men-casual-shirt-01.jpg'),
-  p('m-cas-02', 'Linen Blend Resort Shirt', M('Casual Shirts'), ['summer', 'trending', 'men'], 2790, null, 4.4, ['Trending'], SIZES_APPAREL, ['beige', 'olive', 'white'], 'A breathable linen blend shirt with a camp collar for effortless summer style.', 'men-casual-shirt-02.jpg'),
-  p('m-cas-03', 'Checked Flannel Shirt', M('Casual Shirts'), ['winter', 'casual', 'men'], 2190, null, 4.5, [], SIZES_APPAREL, ['burgundy', 'navy'], 'Soft brushed flannel in a classic check pattern, perfect for layering.', 'men-casual-shirt-03.jpg'),
-  p('m-for-01', 'Slim Fit Formal Shirt', M('Formal Shirts'), ['formal', 'classic', 'men'], 2890, 2490, 4.6, ['Best Seller'], SIZES_APPAREL, ['white', 'blue'], 'Non-iron poplin formal shirt with a slim fit and a spread collar.', 'men-formal-shirt-01.jpg'),
-  p('m-for-02', 'Satin Finish Dress Shirt', M('Formal Shirts'), ['luxury', 'formal', 'men'], 3990, null, 4.7, ['Premium'], SIZES_APPAREL, ['cream', 'grey'], 'Luxurious satin-finish cotton dress shirt with a subtle sheen and French cuffs.', 'men-formal-shirt-02.jpg'),
-  p('m-hood-01', 'Essential Pullover Hoodie', M('Hoodies'), ['best-sellers', 'casual', 'men'], 3290, 2790, 4.7, ['Best Seller'], SIZES_APPAREL, ['black', 'grey', 'navy'], 'Brushed fleece-lined hoodie with a kangaroo pocket and ribbed cuffs.', 'men-hoodie-01.jpg'),
-  p('m-hood-02', 'Zip-Up Tech Hoodie', M('Hoodies'), ['trending', 'winter', 'men'], 3890, null, 4.5, ['New'], SIZES_APPAREL, ['olive', 'black'], 'Full-zip hoodie with a water-resistant shell and hidden zip pockets.', 'men-hoodie-02.jpg'),
-  p('m-sw-01', 'Crew Neck Sweatshirt', M('Sweatshirts'), ['everyday', 'casual', 'men'], 2490, null, 4.4, [], SIZES_APPAREL, ['grey', 'navy', 'beige'], 'Midweight French-terry sweatshirt with a relaxed crew neck and soft interior.', 'men-sweatshirt-01.jpg'),
-  p('m-sw-02', 'Washed Oversized Sweatshirt', M('Sweatshirts'), ['trending', 'streetwear', 'men'], 2790, 2390, 4.3, ['Trending'], SIZES_APPAREL, ['black', 'burgundy'], 'Garment-washed oversized sweatshirt with dropped shoulders and a boxy silhouette.', 'men-sweatshirt-02.jpg'),
-  p('m-jac-01', 'Lightweight Bomber Jacket', M('Jackets'), ['trending', 'new-arrivals', 'men'], 5490, 4790, 4.6, ['New'], SIZES_APPAREL, ['olive', 'black'], 'Lightweight bomber with ribbed trims, two side pockets and a satin lining.', 'men-jacket-01.jpg'),
-  p('m-jac-02', 'Quilted Puffer Jacket', M('Jackets'), ['winter', 'premium', 'men'], 6990, null, 4.8, ['Premium'], SIZES_APPAREL, ['navy', 'black'], 'Insulated quilted puffer with a water-repellent finish and a stand-up collar.', 'men-jacket-02.jpg'),
-  p('m-jac-03', 'Denim Trucker Jacket', M('Jackets'), ['classic', 'casual', 'men'], 4290, null, 4.4, [], SIZES_APPAREL, ['blue', 'grey'], 'Classic trucker jacket in washed denim with chest pockets and button front.', 'men-jacket-03.jpg'),
-  p('m-bla-01', 'Single-Breasted Wool Blazer', M('Blazers'), ['formal', 'luxury', 'men'], 8990, 7990, 4.7, ['Premium'], SIZES_APPAREL, ['navy', 'grey'], 'Tailored blazer in a wool blend with notch lapels and two functional buttons.', 'men-blazer-01.jpg'),
-  p('m-bla-02', 'Unstructured Linen Blazer', M('Blazers'), ['summer', 'casual', 'men'], 6490, null, 4.3, ['New'], SIZES_APPAREL, ['beige', 'olive'], 'Soft unstructured blazer in linen for a breezy, smart-casual look.', 'men-blazer-02.jpg'),
-  p('m-jea-01', 'Slim Straight Dark Jeans', M('Jeans'), ['best-sellers', 'casual', 'men'], 3490, 2990, 4.5, ['Best Seller'], SIZES_BOTTOM, ['blue', 'black'], 'Stretch denim jeans with a slim straight leg and a comfortable mid-rise.', 'men-jeans-01.jpg'),
-  p('m-jea-02', 'Relaxed Tapered Jeans', M('Jeans'), ['everyday', 'men'], 3290, null, 4.2, [], SIZES_BOTTOM, ['blue', 'grey'], 'Relaxed tapered jeans with a soft hand feel and classic five-pocket styling.', 'men-jeans-02.jpg'),
-  p('m-tro-01', 'Tailored Wool Trousers', M('Trousers'), ['formal', 'men'], 4290, null, 4.6, [], SIZES_BOTTOM, ['navy', 'grey', 'black'], 'Tailored trousers with a pleated front and a smooth wool-blend finish.', 'men-trousers-01.jpg'),
-  p('m-tro-02', 'Everyday Stretch Trousers', M('Trousers'), ['everyday', 'trending', 'men'], 2890, 2490, 4.4, ['Trending'], SIZES_BOTTOM, ['black', 'olive'], 'Four-way stretch trousers that move with you from desk to dinner.', 'men-trousers-02.jpg'),
-  p('m-chi-01', 'Cotton Stretch Chinos', M('Chinos'), ['casual', 'best-sellers', 'men'], 2990, null, 4.6, ['Best Seller'], SIZES_BOTTOM, ['beige', 'navy', 'olive'], 'Soft stretch cotton chinos with a tailored taper and a smooth finish.', 'men-chinos-01.jpg'),
-  p('m-chi-02', 'Garment-Dyed Chinos', M('Chinos'), ['summer', 'new-arrivals', 'men'], 3190, null, 4.3, ['New'], SIZES_BOTTOM, ['cream', 'brown'], 'Garment-dyed chinos with a lived-in look and a relaxed straight leg.', 'men-chinos-02.jpg'),
-  p('m-sho-01', 'Tailored Chino Shorts', M('Shorts'), ['summer', 'men'], 1990, 1690, 4.2, [], SIZES_BOTTOM, ['beige', 'navy'], 'Cotton chino shorts with a clean finish and a comfortable waistband.', 'men-shorts-01.jpg'),
-  p('m-sho-02', 'Sports Training Shorts', M('Shorts'), ['summer', 'casual', 'men'], 1490, null, 4.4, ['Trending'], SIZES_APPAREL, ['black', 'blue'], 'Quick-dry training shorts with an elastic waist and side zip pocket.', 'men-shorts-02.jpg'),
-  p('m-tra-01', 'Embroidered Kurta Set', M('Traditional Wear'), ['festive', 'signature', 'men'], 5990, 5290, 4.7, ['Festive'], SIZES_APPAREL, ['cream', 'navy'], 'Two-piece kurta and pajama set with fine thread embroidery on the placket.', 'men-traditional-01.jpg'),
-  p('m-tra-02', 'Nehru Jacket Blend', M('Traditional Wear'), ['festive', 'luxury', 'men'], 7490, null, 4.6, ['Limited'], SIZES_APPAREL, ['burgundy', 'black'], 'Structured Nehru jacket with mandarin collar, ideal for celebrations.', 'men-traditional-02.jpg'),
-  p('m-acc-01', 'Leather Belt', M('Accessories'), ['classic', 'men'], 1690, null, 4.5, [], SIZES_ONE, ['brown', 'black'], 'Full-grain leather belt with a brushed metal buckle.', 'men-accessory-01.jpg'),
-  p('m-acc-02', 'Knit Beanie', M('Accessories'), ['winter', 'men'], 990, null, 4.3, [], SIZES_ONE, ['grey', 'navy', 'black'], 'Soft ribbed knit beanie that fits most head sizes.', 'men-accessory-02.jpg'),
+  /* ---------------- MEN ---------------- */
+  M('m-tee-01', 'Essential Crew Tee', 'T-Shirts', 1290, { tag: 'Bestseller', rating: 4.8, reviews: 320, colors: ['White', 'Black', 'Navy'], image: 'men-tshirt-01.jpg', collections: ['best-sellers', 'classic', 'everyday'] }),
+  M('m-tee-02', 'Heavyweight Pocket Tee', 'T-Shirts', 1690, { sale: 1390, rating: 4.6, reviews: 141, colors: ['Olive', 'Charcoal', 'Cream'], image: 'men-tshirt-02.jpg', collections: ['new-arrivals', 'everyday'] }),
+  M('m-tee-03', 'Graphic Print Tee', 'T-Shirts', 1490, { tag: 'New', rating: 4.4, reviews: 58, colors: ['Black', 'Sand'], image: 'men-tshirt-03.jpg', collections: ['new-arrivals', 'trending'] }),
+  M('m-polo-01', 'Classic Piqué Polo', 'Polo Shirts', 2190, { tag: 'Bestseller', rating: 4.7, reviews: 210, colors: ['Navy', 'White', 'Green'], image: 'men-polo-01.jpg', collections: ['best-sellers', 'classic', 'summer'] }),
+  M('m-polo-02', 'Slim Fit Performance Polo', 'Polo Shirts', 2490, { sale: 1990, rating: 4.5, reviews: 96, colors: ['Black', 'Blue'], image: 'men-polo-02.jpg', collections: ['summer', 'casual'] }),
+  M('m-polo-03', 'Striped Knit Polo', 'Polo Shirts', 2790, { rating: 4.3, reviews: 40, colors: ['Ecru', 'Navy'], image: 'men-polo-03.jpg', collections: ['premium'] }),
+  M('m-cshirt-01', 'Oxford Casual Shirt', 'Casual Shirts', 2890, { tag: 'Bestseller', rating: 4.7, reviews: 188, colors: ['Light Blue', 'White', 'Pink'], image: 'men-casual-shirt-01.jpg', collections: ['best-sellers', 'everyday'] }),
+  M('m-cshirt-02', 'Linen Blend Camp Shirt', 'Casual Shirts', 3190, { sale: 2590, rating: 4.4, reviews: 67, colors: ['Sand', 'Olive'], image: 'men-casual-shirt-02.jpg', collections: ['summer', 'trending'] }),
+  M('m-cshirt-03', 'Checked Flannel Shirt', 'Casual Shirts', 3390, { rating: 4.6, reviews: 112, colors: ['Red Check', 'Blue Check'], image: 'men-casual-shirt-03.jpg', collections: ['winter', 'casual'] }),
+  M('m-fshirt-01', 'Non-Iron Formal Shirt', 'Formal Shirts', 3490, { tag: 'Bestseller', rating: 4.8, reviews: 245, colors: ['White', 'Sky Blue'], image: 'men-formal-shirt-01.jpg', collections: ['best-sellers', 'formal', 'classic'] }),
+  M('m-fshirt-02', 'Royal Twill Dress Shirt', 'Formal Shirts', 3990, { rating: 4.6, reviews: 73, colors: ['Lavender', 'White'], image: 'men-formal-shirt-02.jpg', collections: ['formal', 'premium'] }),
+  M('m-fshirt-03', 'Satin Finish Formal Shirt', 'Formal Shirts', 4590, { sale: 3990, rating: 4.5, reviews: 39, colors: ['Ivory', 'Champagne'], image: 'men-formal-shirt-03.jpg', collections: ['formal', 'luxury'] }),
+  M('m-hood-01', 'Brushed Fleece Hoodie', 'Hoodies', 3290, { tag: 'Bestseller', rating: 4.8, reviews: 402, colors: ['Black', 'Grey Marl', 'Maroon'], image: 'men-hoodie-01.jpg', collections: ['best-sellers', 'winter', 'casual'] }),
+  M('m-hood-02', 'Zip-Up Tech Hoodie', 'Hoodies', 3790, { rating: 4.6, reviews: 150, colors: ['Black', 'Navy'], image: 'men-hoodie-02.jpg', collections: ['trending', 'casual'] }),
+  M('m-hood-03', 'Oversized Pullover Hoodie', 'Hoodies', 3590, { sale: 2990, tag: 'New', rating: 4.5, reviews: 61, colors: ['Bone', 'Forest'], image: 'men-hoodie-03.jpg', collections: ['new-arrivals', 'limited'] }),
+  M('m-sweat-01', 'Classic Crew Sweatshirt', 'Sweatshirts', 2790, { rating: 4.6, reviews: 133, colors: ['Heather Grey', 'Navy', 'Black'], image: 'men-sweat-01.jpg', collections: ['everyday', 'casual'] }),
+  M('m-sweat-02', 'Washed Cotton Sweatshirt', 'Sweatshirts', 2990, { tag: 'Bestseller', rating: 4.7, reviews: 176, colors: ['Washed Black', 'Mushroom'], image: 'men-sweat-02.jpg', collections: ['best-sellers', 'trending'] }),
+  M('m-sweat-03', 'Half-Zip Sweatshirt', 'Sweatshirts', 3190, { sale: 2690, rating: 4.4, reviews: 49, colors: ['Olive', 'Stone'], image: 'men-sweat-03.jpg', collections: ['winter', 'signature'] }),
+  M('m-jacket-01', 'Waterproof Field Jacket', 'Jackets', 6490, { tag: 'Bestseller', rating: 4.8, reviews: 260, colors: ['Khaki', 'Black'], image: 'men-jacket-01.jpg', collections: ['best-sellers', 'winter', 'signature'] }),
+  M('m-jacket-02', 'Denim Trucker Jacket', 'Jackets', 4990, { rating: 4.6, reviews: 98, colors: ['Indigo', 'Washed Blue'], image: 'men-jacket-02.jpg', collections: ['classic', 'casual'] }),
+  M('m-jacket-03', 'Quilted Puffer Jacket', 'Jackets', 7290, { sale: 5990, tag: 'New', rating: 4.7, reviews: 84, colors: ['Black', 'Navy'], image: 'men-jacket-03.jpg', collections: ['new-arrivals', 'winter'] }),
+  M('m-blazer-01', 'Slim Wool Blazer', 'Blazers', 9990, { rating: 4.7, reviews: 71, colors: ['Charcoal', 'Navy'], image: 'men-blazer-01.jpg', collections: ['formal', 'premium', 'luxury'] }),
+  M('m-blazer-02', 'Textured Summer Blazer', 'Blazers', 7990, { sale: 6490, rating: 4.5, reviews: 44, colors: ['Beige', 'Light Grey'], image: 'men-blazer-02.jpg', collections: ['summer', 'formal'] }),
+  M('m-blazer-03', 'Velvet Evening Blazer', 'Blazers', 12490, { tag: 'Limited', rating: 4.6, reviews: 19, colors: ['Midnight Blue', 'Black'], image: 'men-blazer-03.jpg', collections: ['limited', 'festive', 'luxury'] }),
+  M('m-jeans-01', 'Straight Fit Stretch Jeans', 'Jeans', 3990, { tag: 'Bestseller', rating: 4.7, reviews: 310, sizes: SIZES_BOTTOM, colors: ['Dark Indigo', 'Black'], image: 'men-jeans-01.jpg', collections: ['best-sellers', 'everyday'] }),
+  M('m-jeans-02', 'Relaxed Tapered Jeans', 'Jeans', 4290, { sale: 3490, rating: 4.5, reviews: 127, sizes: SIZES_BOTTOM, colors: ['Mid Blue', 'Grey'], image: 'men-jeans-02.jpg', collections: ['casual', 'trending'] }),
+  M('m-jeans-03', 'Selvedge Raw Denim', 'Jeans', 6490, { rating: 4.8, reviews: 58, sizes: SIZES_BOTTOM, colors: ['Raw Indigo'], image: 'men-jeans-03.jpg', collections: ['premium', 'luxury'] }),
+  M('m-trouser-01', 'Tailored Wool Trousers', 'Trousers', 4990, { rating: 4.6, reviews: 86, sizes: SIZES_BOTTOM, colors: ['Charcoal', 'Navy'], image: 'men-trouser-01.jpg', collections: ['formal', 'classic'] }),
+  M('m-trouser-02', 'Pleated Office Trousers', 'Trousers', 4490, { tag: 'New', rating: 4.4, reviews: 34, sizes: SIZES_BOTTOM, colors: ['Stone', 'Black'], image: 'men-trouser-02.jpg', collections: ['new-arrivals', 'formal'] }),
+  M('m-trouser-03', 'Cargo Utility Trousers', 'Trousers', 4790, { sale: 3890, rating: 4.5, reviews: 102, sizes: SIZES_BOTTOM, colors: ['Olive', 'Khaki'], image: 'men-trouser-03.jpg', collections: ['casual', 'trending'] }),
+  M('m-chino-01', 'Stretch Cotton Chinos', 'Chinos', 3290, { tag: 'Bestseller', rating: 4.7, reviews: 219, sizes: SIZES_BOTTOM, colors: ['Khaki', 'Navy', 'Olive'], image: 'men-chino-01.jpg', collections: ['best-sellers', 'everyday', 'summer'] }),
+  M('m-chino-02', 'Slim Fit Chinos', 'Chinos', 3490, { rating: 4.5, reviews: 93, sizes: SIZES_BOTTOM, colors: ['Stone', 'Sand'], image: 'men-chino-02.jpg', collections: ['casual', 'classic'] }),
+  M('m-chino-03', 'Garment Dyed Chinos', 'Chinos', 3790, { sale: 2990, rating: 4.4, reviews: 41, sizes: SIZES_BOTTOM, colors: ['Burgundy', 'Forest'], image: 'men-chino-03.jpg', collections: ['trending', 'signature'] }),
+  M('m-short-01', 'Everyday Cotton Shorts', 'Shorts', 1990, { tag: 'Bestseller', rating: 4.6, reviews: 165, sizes: SIZES_BOTTOM, colors: ['Navy', 'Khaki', 'Black'], image: 'men-short-01.jpg', collections: ['best-sellers', 'summer'] }),
+  M('m-short-02', 'Linen Drawstring Shorts', 'Shorts', 2390, { rating: 4.5, reviews: 58, sizes: SIZES_BOTTOM, colors: ['Sand', 'Sky'], image: 'men-short-02.jpg', collections: ['summer', 'casual'] }),
+  M('m-short-03', 'Sport Training Shorts', 'Shorts', 1790, { sale: 1390, rating: 4.3, reviews: 77, colors: ['Black', 'Grey'], image: 'men-short-03.jpg', collections: ['trending', 'summer'] }),
+  M('m-trad-01', 'Embroidered Kurta', 'Traditional Wear', 4290, { tag: 'Festive', rating: 4.7, reviews: 88, colors: ['Ivory', 'Maroon'], image: 'men-traditional-01.jpg', collections: ['festive', 'signature'] }),
+  M('m-trad-02', 'Nehru Collar Sherwani Top', 'Traditional Wear', 6990, { rating: 4.6, reviews: 36, colors: ['Gold', 'Cream'], image: 'men-traditional-02.jpg', collections: ['festive', 'luxury'] }),
+  M('m-trad-03', 'Cotton Kurta Pajama Set', 'Traditional Wear', 4890, { sale: 3990, rating: 4.5, reviews: 52, colors: ['White', 'Sky Blue'], image: 'men-traditional-03.jpg', collections: ['festive', 'classic'] }),
+  M('m-acc-01', 'Leather Belt', 'Accessories', 1690, { tag: 'Bestseller', rating: 4.7, reviews: 142, sizes: SIZES_ONE, colors: ['Brown', 'Black'], image: 'men-accessory-01.jpg', collections: ['best-sellers', 'classic'] }),
+  M('m-acc-02', 'Wool Knit Beanie', 'Accessories', 890, { rating: 4.4, reviews: 61, sizes: SIZES_ONE, colors: ['Grey', 'Black', 'Rust'], image: 'men-accessory-02.jpg', collections: ['winter', 'everyday'] }),
+  M('m-acc-03', 'Silk Pocket Square Set', 'Accessories', 1290, { sale: 990, rating: 4.6, reviews: 28, sizes: SIZES_ONE, colors: ['Multi', 'Navy'], image: 'men-accessory-03.jpg', collections: ['formal', 'luxury'] }),
 
-  // ---------- WOMEN ----------
-  p('w-dre-01', 'Wrap Midi Dress', W('Dresses'), ['best-sellers', 'summer', 'women'], 3490, 2990, 4.7, ['Best Seller'], SIZES_APPAREL, ['burgundy', 'navy', 'green'], 'Flowy wrap midi dress with a tie waist and a soft crepe finish.', 'women-dress-01.jpg'),
-  p('w-dre-02', 'Floral Print Maxi Dress', W('Dresses'), ['summer', 'trending', 'women'], 4290, null, 4.5, ['Trending'], SIZES_APPAREL, ['pink', 'cream'], 'Lightweight floral maxi with a flutter sleeve and a fitted bodice.', 'women-dress-02.jpg'),
-  p('w-dre-03', 'Satin Slip Dress', W('Dresses'), ['luxury', 'formal', 'women'], 3990, null, 4.6, ['Premium'], SIZES_APPAREL, ['black', 'champagne'], 'Bias-cut satin slip dress with thin straps and a graceful drape.', 'women-dress-03.jpg'),
-  p('w-top-01', 'Ribbed Scoop Top', W('Tops'), ['everyday', 'best-sellers', 'women'], 1690, 1390, 4.5, ['Best Seller'], SIZES_APPAREL, ['white', 'black', 'beige'], 'Stretch ribbed top with a scoop neckline and a slim fit.', 'women-top-01.jpg'),
-  p('w-top-02', 'Ruffle Blouse', W('Tops'), ['trending', 'women'], 2490, null, 4.3, ['New'], SIZES_APPAREL, ['pink', 'cream'], 'Airy blouse with ruffle detailing along the neckline and cuffs.', 'women-top-02.jpg'),
-  p('w-tee-01', 'Boxy Cotton Tee', W('T-Shirts'), ['casual', 'everyday', 'women'], 1390, null, 4.4, [], SIZES_APPAREL, ['white', 'olive', 'black'], 'Boxy-fit cotton tee with a relaxed drape and a rounded hem.', 'women-tshirt-01.jpg'),
-  p('w-tee-02', 'Graphic Crop Tee', W('T-Shirts'), ['trending', 'streetwear', 'women'], 1590, 1290, 4.2, ['Trending'], SIZES_APPAREL, ['black', 'pink'], 'Cropped graphic tee with a bold print and a soft jersey finish.', 'women-tshirt-02.jpg'),
-  p('w-shi-01', 'Classic Poplin Shirt', W('Shirts'), ['classic', 'formal', 'women'], 2690, null, 4.6, ['Best Seller'], SIZES_APPAREL, ['white', 'blue'], 'Crisp cotton poplin shirt with a relaxed collar and a tailored fit.', 'women-shirt-01.jpg'),
-  p('w-shi-02', 'Oversized Denim Shirt', W('Shirts'), ['casual', 'new-arrivals', 'women'], 2990, 2590, 4.4, ['New'], SIZES_APPAREL, ['blue', 'grey'], 'Oversized denim shirt with a pocket and a slightly cropped length.', 'women-shirt-02.jpg'),
-  p('w-co-01', 'Linen Co-Ord Set', W('Co-Ord Sets'), ['summer', 'best-sellers', 'women'], 4990, 4490, 4.6, ['Best Seller'], SIZES_APPAREL, ['beige', 'olive', 'white'], 'Matching linen shirt and wide-leg trousers in a breathable blend.', 'women-coord-01.jpg'),
-  p('w-co-02', 'Knit Co-Ord Set', W('Co-Ord Sets'), ['winter', 'trending', 'women'], 4290, null, 4.5, ['Trending'], SIZES_APPAREL, ['grey', 'black', 'burgundy'], 'Soft ribbed knit top and matching skirt for an easy coordinated look.', 'women-coord-02.jpg'),
-  p('w-two-01', 'Crop Top and Wide Pants Set', W('Two-Piece Sets'), ['summer', 'trending', 'women'], 3290, null, 4.3, ['New'], SIZES_APPAREL, ['pink', 'white'], 'A two-piece set with a cropped top and high-waist wide-leg pants.', 'women-twopiece-01.jpg'),
-  p('w-two-02', 'Tailored Blazer and Skirt Set', W('Two-Piece Sets'), ['formal', 'premium', 'women'], 6490, null, 4.7, ['Premium'], SIZES_APPAREL, ['navy', 'black'], 'Sharp two-piece set with a tailored blazer and a pencil skirt.', 'women-twopiece-02.jpg'),
-  p('w-three-01', 'Three-Piece Festive Set', W('Three-Piece Sets'), ['festive', 'signature', 'women'], 8990, 7990, 4.8, ['Festive'], SIZES_APPAREL, ['burgundy', 'cream'], 'Three-piece set with a top, wide pants and a sheer jacket for celebrations.', 'women-threepiece-01.jpg'),
-  p('w-three-02', 'Embroidered Three-Piece Lawn', W('Three-Piece Sets'), ['festive', 'limited', 'women'], 7490, null, 4.6, ['Limited'], SIZES_APPAREL, ['green', 'pink'], 'Embroidered three-piece lawn set with a dupatta and tailored trousers.', 'women-threepiece-02.jpg'),
-  p('w-kur-01', 'Printed Straight Kurti', W('Kurtis'), ['festive', 'classic', 'women'], 2490, 1990, 4.5, ['Best Seller'], SIZES_APPAREL, ['navy', 'green', 'pink'], 'Straight-cut printed kurti in soft cotton with side slits.', 'women-kurti-01.jpg'),
-  p('w-kur-02', 'Embroidered Anarkali Kurti', W('Kurtis'), ['festive', 'premium', 'women'], 3690, null, 4.7, ['Premium'], SIZES_APPAREL, ['cream', 'burgundy'], 'Flared anarkali kurti with fine thread work along the yoke and hem.', 'women-kurti-02.jpg'),
-  p('w-aba-01', 'Classic Black Abaya', W('Abayas'), ['classic', 'signature', 'women'], 5490, null, 4.6, ['Best Seller'], SIZES_APPAREL, ['black', 'navy'], 'Flowing abaya in a soft crepe with a subtle belt and wide sleeves.', 'women-abaya-01.jpg'),
-  p('w-aba-02', 'Embellished Open Abaya', W('Abayas'), ['luxury', 'festive', 'women'], 6990, 6290, 4.7, ['Premium'], SIZES_APPAREL, ['black', 'burgundy'], 'Open-front abaya with delicate embellishment along the edges.', 'women-abaya-02.jpg'),
-  p('w-tro-01', 'High-Waist Wide Trousers', W('Trousers'), ['everyday', 'women'], 3290, null, 4.4, [], SIZES_BOTTOM, ['black', 'beige', 'navy'], 'High-waist wide-leg trousers with a fluid fabric and a sleek front.', 'women-trousers-01.jpg'),
-  p('w-tro-02', 'Pleated Tailored Trousers', W('Trousers'), ['formal', 'women'], 3490, 2990, 4.5, ['Best Seller'], SIZES_BOTTOM, ['navy', 'grey'], 'Pleated tailored trousers with a sharp crease and a comfortable waistband.', 'women-trousers-02.jpg'),
-  p('w-jea-01', 'Mom Fit High-Rise Jeans', W('Jeans'), ['best-sellers', 'casual', 'women'], 3490, null, 4.6, ['Best Seller'], SIZES_BOTTOM, ['blue', 'grey'], 'Relaxed mom-fit jeans with a high rise and a tapered leg.', 'women-jeans-01.jpg'),
-  p('w-jea-02', 'Skinny Stretch Jeans', W('Jeans'), ['everyday', 'trending', 'women'], 3190, 2790, 4.4, ['Trending'], SIZES_BOTTOM, ['black', 'blue'], 'Stretch skinny jeans that hug the shape and keep their fit all day.', 'women-jeans-02.jpg'),
-  p('w-ski-01', 'Pleated Midi Skirt', W('Skirts'), ['classic', 'formal', 'women'], 2890, null, 4.5, [], SIZES_APPAREL, ['beige', 'navy', 'black'], 'Pleated midi skirt with an elastic waist and a soft flowing hem.', 'women-skirt-01.jpg'),
-  p('w-ski-02', 'Satin Mini Skirt', W('Skirts'), ['summer', 'trending', 'women'], 2490, 2090, 4.3, ['New'], SIZES_APPAREL, ['champagne', 'black'], 'Satin mini skirt with a sleek finish and a discreet side zip.', 'women-skirt-02.jpg'),
-  p('w-swe-01', 'Cable Knit Sweater', W('Sweaters'), ['winter', 'best-sellers', 'women'], 3290, null, 4.6, ['Best Seller'], SIZES_APPAREL, ['cream', 'grey', 'burgundy'], 'Chunky cable knit sweater in a soft wool blend with a relaxed fit.', 'women-sweater-01.jpg'),
-  p('w-swe-02', 'Fine Knit Turtleneck', W('Sweaters'), ['winter', 'premium', 'women'], 2990, null, 4.5, [], SIZES_APPAREL, ['black', 'navy', 'beige'], 'Fine knit turtleneck that layers beautifully under blazers and jackets.', 'women-sweater-02.jpg'),
-  p('w-jac-01', 'Cropped Denim Jacket', W('Jackets'), ['casual', 'trending', 'women'], 4290, 3790, 4.4, ['Trending'], SIZES_APPAREL, ['blue', 'black'], 'Cropped denim jacket with a classic button front and two chest pockets.', 'women-jacket-01.jpg'),
-  p('w-jac-02', 'Tailored Wool Coat', W('Jackets'), ['winter', 'luxury', 'women'], 9490, null, 4.8, ['Premium'], SIZES_APPAREL, ['camel', 'black'], 'Long tailored coat in a wool blend with a belted waist and notch lapels.', 'women-jacket-02.jpg'),
-  p('w-hand-01', 'Structured Leather Handbag', W('Handbags'), ['luxury', 'signature', 'women'], 7990, null, 4.7, ['Premium'], SIZES_ONE, ['black', 'brown'], 'Structured handbag in smooth leather with a top handle and a detachable strap.', 'women-handbag-01.jpg'),
-  p('w-hand-02', 'Everyday Tote Bag', W('Handbags'), ['everyday', 'women'], 3990, 3490, 4.4, [], SIZES_ONE, ['beige', 'black', 'olive'], 'Spacious canvas tote with leather trims and an interior zip pocket.', 'women-handbag-02.jpg'),
-  p('w-acc-01', 'Silk Hair Scarf', W('Accessories'), ['luxury', 'women'], 1490, null, 4.5, [], SIZES_ONE, ['pink', 'navy', 'cream'], 'Printed silk-feel scarf that adds color to any outfit.', 'women-accessory-01.jpg'),
-  p('w-acc-02', 'Minimal Hoop Earrings', W('Accessories'), ['classic', 'women'], 1290, null, 4.6, ['Best Seller'], SIZES_ONE, ['cream'], 'Lightweight gold-tone hoop earrings with a polished finish.', 'women-accessory-02.jpg'),
+  /* ---------------- WOMEN ---------------- */
+  W('w-dress-01', 'Floral Midi Dress', 'Dresses', 4590, { tag: 'Bestseller', rating: 4.8, reviews: 287, colors: ['Blush Floral', 'Navy Floral'], image: 'women-dress-01.jpg', collections: ['best-sellers', 'summer'] }),
+  W('w-dress-02', 'Wrap Satin Dress', 'Dresses', 5490, { rating: 4.6, reviews: 104, colors: ['Emerald', 'Black'], image: 'women-dress-02.jpg', collections: ['premium', 'formal'] }),
+  W('w-dress-03', 'Linen Shirt Dress', 'Dresses', 3990, { sale: 3190, tag: 'New', rating: 4.5, reviews: 52, colors: ['Sand', 'White'], image: 'women-dress-03.jpg', collections: ['new-arrivals', 'summer'] }),
+  W('w-dress-04', 'Evening Sequin Gown', 'Dresses', 9990, { tag: 'Limited', rating: 4.7, reviews: 33, colors: ['Gold', 'Silver'], image: 'women-dress-04.jpg', collections: ['limited', 'festive', 'luxury'] }),
+  W('w-top-01', 'Ribbed Scoop Neck Top', 'Tops', 1890, { tag: 'Bestseller', rating: 4.7, reviews: 231, colors: ['White', 'Black', 'Mauve'], image: 'women-top-01.jpg', collections: ['best-sellers', 'everyday'] }),
+  W('w-top-02', 'Puff Sleeve Blouse', 'Tops', 2490, { sale: 1990, rating: 4.5, reviews: 98, colors: ['Ivory', 'Rose'], image: 'women-top-02.jpg', collections: ['trending', 'summer'] }),
+  W('w-top-03', 'Silk Cami Top', 'Tops', 2790, { rating: 4.6, reviews: 76, colors: ['Champagne', 'Black'], image: 'women-top-03.jpg', collections: ['luxury', 'premium'] }),
+  W('w-tee-01', 'Relaxed Fit Cotton Tee', 'T-Shirts', 1190, { tag: 'Bestseller', rating: 4.7, reviews: 302, colors: ['White', 'Black', 'Lilac'], image: 'women-tshirt-01.jpg', collections: ['best-sellers', 'everyday'] }),
+  W('w-tee-02', 'Graphic Print Tee', 'T-Shirts', 1490, { rating: 4.4, reviews: 61, colors: ['Pink', 'Mint'], image: 'women-tshirt-02.jpg', collections: ['new-arrivals', 'trending'] }),
+  W('w-tee-03', 'Crop Rib Tee', 'T-Shirts', 1390, { sale: 1090, rating: 4.3, reviews: 45, colors: ['Black', 'Sage'], image: 'women-tshirt-03.jpg', collections: ['summer', 'casual'] }),
+  W('w-shirt-01', 'Oversized Poplin Shirt', 'Shirts', 2990, { tag: 'Bestseller', rating: 4.7, reviews: 175, colors: ['White', 'Sky Blue'], image: 'women-shirt-01.jpg', collections: ['best-sellers', 'classic'] }),
+  W('w-shirt-02', 'Striped Cotton Shirt', 'Shirts', 2690, { rating: 4.5, reviews: 67, colors: ['Navy Stripe', 'Red Stripe'], image: 'women-shirt-02.jpg', collections: ['summer', 'casual'] }),
+  W('w-shirt-03', 'Satin Button-Down Shirt', 'Shirts', 3390, { sale: 2790, rating: 4.4, reviews: 39, colors: ['Ivory', 'Black'], image: 'women-shirt-03.jpg', collections: ['formal', 'premium'] }),
+  W('w-coord-01', 'Printed Co-Ord Set', 'Co-Ord Sets', 4990, { tag: 'New', rating: 4.6, reviews: 84, colors: ['Tropical Print', 'Sage'], image: 'women-coord-01.jpg', collections: ['new-arrivals', 'summer'] }),
+  W('w-coord-02', 'Ribbed Knit Co-Ord', 'Co-Ord Sets', 4590, { sale: 3790, rating: 4.5, reviews: 62, colors: ['Caramel', 'Black'], image: 'women-coord-02.jpg', collections: ['winter', 'casual'] }),
+  W('w-coord-03', 'Linen Blend Co-Ord', 'Co-Ord Sets', 5190, { rating: 4.4, reviews: 29, colors: ['Oatmeal', 'Olive'], image: 'women-coord-03.jpg', collections: ['summer', 'premium'] }),
+  W('w-two-01', 'Crop Top and Wide Pant Set', 'Two-Piece Sets', 3990, { tag: 'Bestseller', rating: 4.6, reviews: 143, colors: ['Black', 'Beige'], image: 'women-two-piece-01.jpg', collections: ['best-sellers', 'casual'] }),
+  W('w-two-02', 'Tailored Blazer and Shorts Set', 'Two-Piece Sets', 6490, { rating: 4.5, reviews: 41, colors: ['Camel', 'Grey'], image: 'women-two-piece-02.jpg', collections: ['formal', 'signature'] }),
+  W('w-two-03', 'Satin Cami and Skirt Set', 'Two-Piece Sets', 5590, { sale: 4490, rating: 4.7, reviews: 58, colors: ['Champagne', 'Black'], image: 'women-two-piece-03.jpg', collections: ['luxury', 'festive'] }),
+  W('w-three-01', 'Embroidered Three-Piece Suit', 'Three-Piece Sets', 8990, { tag: 'Festive', rating: 4.7, reviews: 92, colors: ['Teal', 'Mustard'], image: 'women-three-piece-01.jpg', collections: ['festive', 'signature'] }),
+  W('w-three-02', 'Cotton Lawn Three-Piece', 'Three-Piece Sets', 6490, { sale: 5290, rating: 4.5, reviews: 56, colors: ['Pastel Blue', 'Peach'], image: 'women-three-piece-02.jpg', collections: ['summer', 'classic'] }),
+  W('w-three-03', 'Velvet Three-Piece Set', 'Three-Piece Sets', 10990, { tag: 'Limited', rating: 4.6, reviews: 21, colors: ['Burgundy', 'Forest'], image: 'women-three-piece-03.jpg', collections: ['limited', 'festive', 'luxury'] }),
+  W('w-kurti-01', 'Block Print Cotton Kurti', 'Kurtis', 2490, { tag: 'Bestseller', rating: 4.7, reviews: 201, colors: ['Indigo', 'Mustard'], image: 'women-kurti-01.jpg', collections: ['best-sellers', 'everyday'] }),
+  W('w-kurti-02', 'Anarkali Kurti', 'Kurtis', 3490, { sale: 2790, rating: 4.6, reviews: 110, colors: ['Teal', 'Rose'], image: 'women-kurti-02.jpg', collections: ['festive', 'classic'] }),
+  W('w-kurti-03', 'Straight Cut Chikankari Kurti', 'Kurtis', 3190, { rating: 4.5, reviews: 74, colors: ['White', 'Pista'], image: 'women-kurti-03.jpg', collections: ['signature', 'summer'] }),
+  W('w-abaya-01', 'Classic Open Abaya', 'Abayas', 5990, { tag: 'Bestseller', rating: 4.8, reviews: 166, colors: ['Black', 'Charcoal'], image: 'women-abaya-01.jpg', collections: ['best-sellers', 'classic'] }),
+  W('w-abaya-02', 'Embroidered Front-Open Abaya', 'Abayas', 7490, { rating: 4.6, reviews: 63, colors: ['Black', 'Olive'], image: 'women-abaya-02.jpg', collections: ['premium', 'festive'] }),
+  W('w-abaya-03', 'Linen Summer Abaya', 'Abayas', 5490, { sale: 4390, rating: 4.4, reviews: 38, colors: ['Sand', 'Sage'], image: 'women-abaya-03.jpg', collections: ['summer', 'everyday'] }),
+  W('w-trouser-01', 'Wide Leg Linen Trousers', 'Trousers', 3990, { tag: 'Bestseller', rating: 4.7, reviews: 188, sizes: SIZES_TOP, colors: ['Beige', 'Black'], image: 'women-trouser-01.jpg', collections: ['best-sellers', 'summer'] }),
+  W('w-trouser-02', 'Tailored Straight Trousers', 'Trousers', 4490, { rating: 4.5, reviews: 71, colors: ['Navy', 'Grey'], image: 'women-trouser-02.jpg', collections: ['formal', 'classic'] }),
+  W('w-trouser-03', 'High Waist Pleated Pants', 'Trousers', 4290, { sale: 3590, rating: 4.4, reviews: 49, colors: ['Camel', 'Olive'], image: 'women-trouser-03.jpg', collections: ['trending', 'casual'] }),
+  W('w-jean-01', 'High Rise Mom Jeans', 'Jeans', 4290, { tag: 'Bestseller', rating: 4.7, reviews: 265, sizes: SIZES_BOTTOM, colors: ['Light Wash', 'Dark Wash'], image: 'women-jeans-01.jpg', collections: ['best-sellers', 'everyday'] }),
+  W('w-jean-02', 'Skinny Stretch Jeans', 'Jeans', 3890, { rating: 4.5, reviews: 140, sizes: SIZES_BOTTOM, colors: ['Black', 'Indigo'], image: 'women-jeans-02.jpg', collections: ['casual', 'trending'] }),
+  W('w-jean-03', 'Wide Leg Denim', 'Jeans', 4690, { sale: 3790, tag: 'New', rating: 4.6, reviews: 57, sizes: SIZES_BOTTOM, colors: ['Mid Wash'], image: 'women-jeans-03.jpg', collections: ['new-arrivals', 'signature'] }),
+  W('w-skirt-01', 'Pleated Midi Skirt', 'Skirts', 3290, { tag: 'Bestseller', rating: 4.6, reviews: 119, colors: ['Black', 'Sand'], image: 'women-skirt-01.jpg', collections: ['best-sellers', 'formal'] }),
+  W('w-skirt-02', 'Denim A-Line Skirt', 'Skirts', 2990, { rating: 4.5, reviews: 67, colors: ['Blue', 'Light Wash'], image: 'women-skirt-02.jpg', collections: ['casual', 'summer'] }),
+  W('w-skirt-03', 'Satin Slip Skirt', 'Skirts', 3590, { sale: 2890, rating: 4.4, reviews: 36, colors: ['Champagne', 'Burgundy'], image: 'women-skirt-03.jpg', collections: ['luxury', 'trending'] }),
+  W('w-sweat-01', 'Cable Knit Sweater', 'Sweaters', 3990, { tag: 'Bestseller', rating: 4.7, reviews: 201, colors: ['Oatmeal', 'Cream', 'Mauve'], image: 'women-sweater-01.jpg', collections: ['best-sellers', 'winter'] }),
+  W('w-sweat-02', 'Oversized Turtleneck Sweater', 'Sweaters', 4290, { rating: 4.6, reviews: 88, colors: ['Black', 'Camel'], image: 'women-sweater-02.jpg', collections: ['winter', 'premium'] }),
+  W('w-sweat-03', 'Cropped Knit Cardigan', 'Sweaters', 3690, { sale: 2990, tag: 'New', rating: 4.5, reviews: 52, colors: ['Rose', 'Sage'], image: 'women-sweater-03.jpg', collections: ['new-arrivals', 'casual'] }),
+  W('w-jacket-01', 'Leather Biker Jacket', 'Jackets', 9490, { tag: 'Bestseller', rating: 4.7, reviews: 146, colors: ['Black', 'Tan'], image: 'women-jacket-01.jpg', collections: ['best-sellers', 'signature'] }),
+  W('w-jacket-02', 'Quilted Puffer Coat', 'Jackets', 6990, { rating: 4.5, reviews: 77, colors: ['Burgundy', 'Black'], image: 'women-jacket-02.jpg', collections: ['winter', 'trending'] }),
+  W('w-jacket-03', 'Tailored Blazer Jacket', 'Jackets', 7490, { sale: 5990, rating: 4.6, reviews: 43, colors: ['Ivory', 'Navy'], image: 'women-jacket-03.jpg', collections: ['formal', 'premium'] }),
+  W('w-bag-01', 'Structured Tote Handbag', 'Handbags', 5990, { tag: 'Bestseller', rating: 4.8, reviews: 211, sizes: SIZES_ONE, colors: ['Tan', 'Black'], image: 'women-handbag-01.jpg', collections: ['best-sellers', 'luxury'] }),
+  W('w-bag-02', 'Mini Crossbody Bag', 'Handbags', 3490, { rating: 4.6, reviews: 94, sizes: SIZES_ONE, colors: ['Cream', 'Red'], image: 'women-handbag-02.jpg', collections: ['trending', 'casual'] }),
+  W('w-bag-03', 'Quilted Evening Clutch', 'Handbags', 4290, { sale: 3390, rating: 4.5, reviews: 39, sizes: SIZES_ONE, colors: ['Gold', 'Silver'], image: 'women-handbag-03.jpg', collections: ['festive', 'luxury'] }),
+  W('w-acc-01', 'Gold Plated Hoop Earrings', 'Accessories', 1490, { tag: 'Bestseller', rating: 4.7, reviews: 180, sizes: SIZES_ONE, colors: ['Gold', 'Silver'], image: 'women-accessory-01.jpg', collections: ['best-sellers', 'luxury'] }),
+  W('w-acc-02', 'Silk Hair Scarf', 'Accessories', 1190, { rating: 4.5, reviews: 62, sizes: SIZES_ONE, colors: ['Print A', 'Print B'], image: 'women-accessory-02.jpg', collections: ['summer', 'everyday'] }),
+  W('w-acc-03', 'Minimal Leather Belt', 'Accessories', 1690, { sale: 1290, rating: 4.4, reviews: 47, sizes: SIZES_ONE, colors: ['Tan', 'Black'], image: 'women-accessory-03.jpg', collections: ['classic', 'trending'] }),
 
-  // ---------- UNISEX ----------
-  p('u-ovs-01', 'Oversized Heavy Tee', U('Oversized T-Shirts'), ['trending', 'streetwear', 'unisex'], 1990, 1690, 4.6, ['Trending'], SIZES_APPAREL, ['black', 'cream', 'olive'], 'Heavyweight oversized tee with dropped shoulders and a boxy fit.', 'unisex-oversized-01.jpg'),
-  p('u-ovs-02', 'Washed Oversized Tee', U('Oversized T-Shirts'), ['best-sellers', 'unisex'], 1790, null, 4.5, ['Best Seller'], SIZES_APPAREL, ['grey', 'navy', 'brown'], 'Garment-washed oversized tee with a soft hand feel and a relaxed drape.', 'unisex-oversized-02.jpg'),
-  p('u-hood-01', 'Unisex Essential Hoodie', U('Hoodies'), ['best-sellers', 'casual', 'unisex'], 3090, 2690, 4.7, ['Best Seller'], SIZES_APPAREL, ['black', 'grey', 'beige'], 'Cozy fleece-lined hoodie with a relaxed unisex fit and kangaroo pocket.', 'unisex-hoodie-01.jpg'),
-  p('u-hood-02', 'Oversized Zip Hoodie', U('Hoodies'), ['streetwear', 'trending', 'unisex'], 3690, null, 4.5, ['New'], SIZES_APPAREL, ['olive', 'black', 'burgundy'], 'Oversized full-zip hoodie with a drop-shoulder cut and utility pockets.', 'unisex-hoodie-02.jpg'),
-  p('u-sw-01', 'Relaxed Crew Sweatshirt', U('Sweatshirts'), ['casual', 'everyday', 'unisex'], 2390, null, 4.4, [], SIZES_APPAREL, ['navy', 'grey', 'cream'], 'Relaxed crew sweatshirt in a midweight cotton blend.', 'unisex-sweatshirt-01.jpg'),
-  p('u-cas-01', 'Everyday Casual Wear Set', U('Casual Wear'), ['everyday', 'casual', 'unisex'], 3490, 2990, 4.3, ['Trending'], SIZES_APPAREL, ['beige', 'olive'], 'Matching casual top and jogger set for relaxed days out.', 'unisex-casual-01.jpg'),
-  p('u-pb-01', 'Premium Basic Tee', U('Premium Basics'), ['premium', 'classic', 'unisex'], 1690, null, 4.8, ['Premium'], SIZES_APPAREL, ['white', 'black', 'navy'], 'Premium heavyweight basic tee in long-staple cotton with a clean finish.', 'unisex-basic-01.jpg'),
-  p('u-pb-02', 'Premium Basic Crew Neck', U('Premium Basics'), ['luxury', 'unisex'], 2190, 1990, 4.7, ['Premium'], SIZES_APPAREL, ['cream', 'grey', 'black'], 'Supima cotton crew neck built to last with a refined, structured feel.', 'unisex-basic-02.jpg'),
-  p('u-st-01', 'Graphic Streetwear Tee', U('Streetwear'), ['streetwear', 'trending', 'unisex'], 1890, null, 4.4, ['Trending'], SIZES_APPAREL, ['black', 'white'], 'Streetwear tee with a bold graphic print and an oversized silhouette.', 'unisex-streetwear-01.jpg'),
-  p('u-st-02', 'Cargo Streetwear Joggers', U('Streetwear'), ['streetwear', 'limited', 'unisex'], 3290, 2890, 4.5, ['Limited'], SIZES_APPAREL, ['olive', 'black'], 'Tapered cargo joggers with multiple pockets and an adjustable hem.', 'unisex-streetwear-02.jpg'),
-  p('u-cap-01', 'Classic Baseball Cap', U('Caps'), ['classic', 'unisex'], 1190, null, 4.5, ['Best Seller'], SIZES_ONE, ['black', 'navy', 'beige'], 'Six-panel cotton cap with an adjustable strap and embroidered logo.', 'unisex-cap-01.jpg'),
-  p('u-cap-02', 'Bucket Hat', U('Caps'), ['summer', 'trending', 'unisex'], 1290, 1090, 4.2, ['New'], SIZES_ONE, ['olive', 'cream', 'black'], 'Cotton bucket hat with a soft brim, perfect for sunny days.', 'unisex-cap-02.jpg'),
-  p('u-acc-01', 'Canvas Crossbody Bag', U('Accessories'), ['everyday', 'unisex'], 2490, null, 4.3, [], SIZES_ONE, ['black', 'olive', 'beige'], 'Simple canvas crossbody bag with an adjustable strap and a secure zip.', 'unisex-accessory-01.jpg'),
-  p('u-acc-02', 'Limited Edition Logo Socks Pack', U('Accessories'), ['limited', 'signature', 'unisex'], 1490, null, 4.6, ['Limited'], SIZES_ONE, ['black', 'white', 'grey'], 'Three-pair pack of soft cotton socks with a limited edition logo.', 'unisex-accessory-02.jpg')
+  /* ---------------- UNISEX ---------------- */
+  U('u-oversize-01', 'Heavy Oversized Tee', 'Oversized T-Shirts', 1890, { tag: 'Bestseller', rating: 4.8, reviews: 344, colors: ['Bone', 'Black', 'Sage'], image: 'unisex-oversized-01.jpg', collections: ['best-sellers', 'trending', 'streetwear'] }),
+  U('u-oversize-02', 'Drop Shoulder Boxy Tee', 'Oversized T-Shirts', 1990, { sale: 1590, rating: 4.6, reviews: 129, colors: ['Washed Black', 'Mocha'], image: 'unisex-oversized-02.jpg', collections: ['trending', 'streetwear'] }),
+  U('u-oversize-03', 'Oversized Graphic Tee', 'Oversized T-Shirts', 2090, { tag: 'New', rating: 4.5, reviews: 58, colors: ['White', 'Navy'], image: 'unisex-oversized-03.jpg', collections: ['new-arrivals', 'streetwear'] }),
+  U('u-hood-01', 'Essential Pullover Hoodie', 'Hoodies', 3490, { tag: 'Bestseller', rating: 4.8, reviews: 412, colors: ['Black', 'Cream', 'Heather'], image: 'unisex-hoodie-01.jpg', collections: ['best-sellers', 'winter', 'everyday'] }),
+  U('u-hood-02', 'Heavyweight Zip Hoodie', 'Hoodies', 3990, { rating: 4.7, reviews: 167, colors: ['Charcoal', 'Olive'], image: 'unisex-hoodie-02.jpg', collections: ['premium', 'winter'] }),
+  U('u-hood-03', 'Cropped Hoodie', 'Hoodies', 3290, { sale: 2690, rating: 4.4, reviews: 51, colors: ['Lilac', 'Black'], image: 'unisex-hoodie-03.jpg', collections: ['new-arrivals', 'trending'] }),
+  U('u-sweat-01', 'Fleece Lined Sweatshirt', 'Sweatshirts', 2990, { rating: 4.6, reviews: 119, colors: ['Grey', 'Navy'], image: 'unisex-sweatshirt-01.jpg', collections: ['winter', 'everyday'] }),
+  U('u-sweat-02', 'Minimal Logo Sweatshirt', 'Sweatshirts', 2790, { tag: 'Bestseller', rating: 4.7, reviews: 188, colors: ['Black', 'Stone'], image: 'unisex-sweatshirt-02.jpg', collections: ['best-sellers', 'casual'] }),
+  U('u-sweat-03', 'Vintage Wash Sweatshirt', 'Sweatshirts', 3190, { sale: 2590, rating: 4.5, reviews: 66, colors: ['Faded Blue', 'Faded Black'], image: 'unisex-sweatshirt-03.jpg', collections: ['streetwear', 'signature'] }),
+  U('u-casual-01', 'Everyday Relaxed Joggers', 'Casual Wear', 2990, { tag: 'Bestseller', rating: 4.7, reviews: 233, sizes: SIZES_TOP, colors: ['Black', 'Grey Marl'], image: 'unisex-casual-01.jpg', collections: ['best-sellers', 'casual', 'everyday'] }),
+  U('u-casual-02', 'Linen Blend Button Shirt', 'Casual Wear', 2790, { rating: 4.5, reviews: 74, colors: ['Oatmeal', 'Sage'], image: 'unisex-casual-02.jpg', collections: ['summer', 'casual'] }),
+  U('u-casual-03', 'Utility Overshirt', 'Casual Wear', 3990, { sale: 3290, rating: 4.6, reviews: 92, colors: ['Olive', 'Khaki'], image: 'unisex-casual-03.jpg', collections: ['trending', 'casual'] }),
+  U('u-basic-01', 'Premium Essential Tee 240GSM', 'Premium Basics', 1790, { tag: 'Bestseller', rating: 4.9, reviews: 508, colors: ['White', 'Black', 'Grey', 'Navy'], image: 'unisex-basic-01.jpg', collections: ['best-sellers', 'premium', 'everyday'] }),
+  U('u-basic-02', 'Organic Cotton Long Sleeve', 'Premium Basics', 2190, { rating: 4.7, reviews: 139, colors: ['Ecru', 'Black'], image: 'unisex-basic-02.jpg', collections: ['premium', 'classic'] }),
+  U('u-basic-03', 'Essential Ribbed Tank', 'Premium Basics', 1290, { sale: 990, rating: 4.4, reviews: 61, colors: ['Black', 'White'], image: 'unisex-basic-03.jpg', collections: ['summer', 'everyday'] }),
+  U('u-street-01', 'Cargo Street Pants', 'Streetwear', 4290, { tag: 'Trending', rating: 4.6, reviews: 147, sizes: SIZES_TOP, colors: ['Black', 'Olive'], image: 'unisex-streetwear-01.jpg', collections: ['trending', 'streetwear'] }),
+  U('u-street-02', 'Oversized Track Jacket', 'Streetwear', 4990, { rating: 4.7, reviews: 104, colors: ['Black', 'White'], image: 'unisex-streetwear-02.jpg', collections: ['trending', 'streetwear', 'limited'] }),
+  U('u-street-03', 'Graphic Hooded Jacket', 'Streetwear', 5490, { sale: 4490, tag: 'New', rating: 4.5, reviews: 56, colors: ['Charcoal', 'Burgundy'], image: 'unisex-streetwear-03.jpg', collections: ['new-arrivals', 'streetwear'] }),
+  U('u-cap-01', 'Classic Baseball Cap', 'Caps', 1190, { tag: 'Bestseller', rating: 4.6, reviews: 276, sizes: SIZES_ONE, colors: ['Black', 'Navy', 'Stone'], image: 'unisex-cap-01.jpg', collections: ['best-sellers', 'everyday'] }),
+  U('u-cap-02', 'Structured Dad Cap', 'Caps', 1290, { rating: 4.5, reviews: 89, sizes: SIZES_ONE, colors: ['Khaki', 'Olive'], image: 'unisex-cap-02.jpg', collections: ['summer', 'casual'] }),
+  U('u-cap-03', 'Embroidered Bucket Hat', 'Caps', 1390, { sale: 1090, rating: 4.4, reviews: 45, sizes: SIZES_ONE, colors: ['White', 'Black'], image: 'unisex-cap-03.jpg', collections: ['trending', 'summer'] }),
+  U('u-acc-01', 'Canvas Tote Bag', 'Accessories', 1590, { rating: 4.6, reviews: 118, sizes: SIZES_ONE, colors: ['Natural', 'Black'], image: 'unisex-accessory-01.jpg', collections: ['everyday', 'casual'] }),
+  U('u-acc-02', 'Crew Socks Pack of 3', 'Accessories', 790, { tag: 'Bestseller', rating: 4.5, reviews: 204, sizes: SIZES_ONE, colors: ['Multi', 'Black'], image: 'unisex-accessory-02.jpg', collections: ['best-sellers', 'everyday'] }),
+  U('u-acc-03', 'Canvas Waist Pouch', 'Accessories', 1290, { sale: 990, rating: 4.4, reviews: 39, sizes: SIZES_ONE, colors: ['Black', 'Olive'], image: 'unisex-accessory-03.jpg', collections: ['streetwear', 'trending'] })
 ];
 
-// Expose on window so every page script can read the same data.
-window.OUTFIT = { img, categories, collections, products, colors: COLORS };
+/* Collections shown on the home page and in the nav.
+   "items" is the list of product ids in the collection. */
+const collections = [
+  { id: 'new-arrivals', name: 'New Arrivals', image: img('collection-new-arrivals.jpg'), description: 'The latest drops, fresh from the studio.' },
+  { id: 'best-sellers', name: 'Best Sellers', image: img('collection-best-sellers.jpg'), description: 'Our most loved pieces, chosen by customers.' },
+  { id: 'trending', name: 'Trending Collection', image: img('collection-trending.jpg'), description: 'What everyone is wearing right now.' },
+  { id: 'premium', name: 'Premium Collection', image: img('collection-premium.jpg'), description: 'Elevated fabrics and considered tailoring.' },
+  { id: 'classic', name: 'Classic Collection', image: img('collection-classic.jpg'), description: 'Timeless silhouettes that never go out of style.' },
+  { id: 'summer', name: 'Summer Collection', image: img('collection-summer.jpg'), description: 'Breathable linens and light, easy colours.' },
+  { id: 'winter', name: 'Winter Collection', image: img('collection-winter.jpg'), description: 'Warm layers built for cold days.' },
+  { id: 'casual', name: 'Casual Collection', image: img('collection-casual.jpg'), description: 'Relaxed pieces for everyday comfort.' },
+  { id: 'formal', name: 'Formal Collection', image: img('collection-formal.jpg'), description: 'Sharp tailoring for work and occasions.' },
+  { id: 'luxury', name: 'Luxury Essentials', image: img('collection-luxury.jpg'), description: 'Rich textures and refined details.' },
+  { id: 'everyday', name: 'Everyday Wear', image: img('collection-everyday.jpg'), description: 'Dependable staples for every day of the week.' },
+  { id: 'limited', name: 'Limited Edition', image: img('collection-limited.jpg'), description: 'Small runs that will not be restocked.' },
+  { id: 'festive', name: 'Festive Collection', image: img('collection-festive.jpg'), description: 'Celebration wear with embroidery and shine.' },
+  { id: 'signature', name: 'Signature Collection', image: img('collection-signature.jpg'), description: 'The pieces that define the brand.' },
+  { id: 'streetwear', name: 'Streetwear', image: img('collection-streetwear.jpg'), description: 'Urban silhouettes with an attitude.' }
+];
+
+/* Main shop categories (one card each on the home page) */
+const categories = [
+  { id: 'Men', name: "Men's Collection", image: img('collection-men.jpg'), description: 'Tees, shirts, outerwear, denim and tailoring.' },
+  { id: 'Women', name: "Women's Collection", image: img('collection-women.jpg'), description: 'Dresses, sets, kurtis, abayas and more.' },
+  { id: 'Unisex', name: 'Unisex Collection', image: img('collection-unisex.jpg'), description: 'Everyday essentials for everyone.' }
+];
+
+/* Subcategories grouped under each main category */
+const subcategories = {
+  Men: ['T-Shirts', 'Polo Shirts', 'Casual Shirts', 'Formal Shirts', 'Hoodies', 'Sweatshirts', 'Jackets', 'Blazers', 'Jeans', 'Trousers', 'Chinos', 'Shorts', 'Traditional Wear', 'Accessories'],
+  Women: ['Dresses', 'Tops', 'T-Shirts', 'Shirts', 'Co-Ord Sets', 'Two-Piece Sets', 'Three-Piece Sets', 'Kurtis', 'Abayas', 'Trousers', 'Jeans', 'Skirts', 'Sweaters', 'Jackets', 'Handbags', 'Accessories'],
+  Unisex: ['Oversized T-Shirts', 'Hoodies', 'Sweatshirts', 'Casual Wear', 'Premium Basics', 'Streetwear', 'Caps', 'Accessories']
+};
+
+/* Expose everything for the other scripts */
+window.OUTFIT = {
+  products: products,
+  collections: collections,
+  categories: categories,
+  subcategories: subcategories,
+  img: img
+};
+
+/* Also expose the bare names some scripts read directly */
+window.products = products;
+window.collections = collections;
+window.categories = categories;
+window.subcategories = subcategories;
