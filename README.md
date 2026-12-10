@@ -1,4 +1,4 @@
-# Clothng
+# Outfitly
 
 Built by **madiha** with CodeAIBC Studio.
 
