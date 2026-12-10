@@ -1,128 +1,145 @@
-/* Shop page: filters, sorting, grid rendering and quick view */
-(function () {
-  const OUT = window.OUTFIT;
-  const Store = window.Store;
-  const grid = document.getElementById('shop-grid');
-  const catSel = document.getElementById('filterCat');
-  const typeSel = document.getElementById('filterType');
-  const sortSel = document.getElementById('sortBy');
-  const search = document.getElementById('searchBox');
-  const countEl = document.getElementById('resultCount');
-  const modal = document.getElementById('quickModal');
-  const modalBody = document.getElementById('modalBody');
-  const modalClose = document.getElementById('modalClose');
+/* Shop page: filtering, sorting, search, product grid and quick-view modal.
+   Uses window.OUTFIT from js/data.js. All array access is guarded. */
 
+const state = { cat: "", type: "", sort: "featured", q: "", collection: "", id: "" };
+
+// Read URL params such as shop.html?collection=summer or ?id=m-tee-01.
+function readParams() {
+  const params = new URLSearchParams(window.location.search);
+  state.collection = params.get("collection") || "";
+  state.id = params.get("id") || "";
+  state.cat = params.get("cat") || "";
+}
+
+function allProducts() {
+  const o = window.OUTFIT || {};
+  return Array.isArray(o.products) ? o.products : [];
+}
+
+// Apply gender, subcategory, collection, search and sort filters.
+function filtered() {
+  let list = allProducts().slice();
+  if (state.cat) list = list.filter(p => p.gender === state.cat);
+  if (state.type) list = list.filter(p => p.cat === state.type);
+  if (state.collection) list = list.filter(p => (p.collections || []).indexOf(state.collection) !== -1);
+  if (state.q) {
+    const q = state.q.toLowerCase();
+    list = list.filter(p =>
+      p.name.toLowerCase().indexOf(q) !== -1 ||
+      p.cat.toLowerCase().indexOf(q) !== -1 ||
+      (p.description || "").toLowerCase().indexOf(q) !== -1
+    );
+  }
+  const price = p => (p.sale != null ? p.sale : p.price);
+  if (state.sort === "price-asc") list.sort((a, b) => price(a) - price(b));
+  if (state.sort === "price-desc") list.sort((a, b) => price(b) - price(a));
+  if (state.sort === "rating") list.sort((a, b) => b.rating - a.rating);
+  return list;
+}
+
+// Render the product grid and result count.
+function render() {
+  const grid = document.getElementById("shop-grid");
+  const count = document.getElementById("resultCount");
+  const list = filtered();
+  if (count) count.textContent = list.length + " pieces";
   if (!grid) return;
-
-  // Returns the products matching current filter, search and sort settings
-  function filtered() {
-    const q = (search?.value || '').trim().toLowerCase();
-    const cat = catSel?.value || 'all';
-    const type = typeSel?.value || 'all';
-    const sort = sortSel?.value || 'featured';
-
-    let list = OUT.products.filter(p => {
-      if (cat !== 'all' && p.category !== cat) return false;
-      if (type !== 'all' && p.type !== type) return false;
-      if (q && !(p.name + ' ' + p.category + ' ' + p.type).toLowerCase().includes(q)) return false;
-      return true;
-    });
-
-    if (sort === 'price-asc') list.sort((a, b) => a.price - b.price);
-    if (sort === 'price-desc') list.sort((a, b) => b.price - a.price);
-    if (sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name));
-    return list;
+  if (!list.length) {
+    grid.innerHTML = '<p class="empty muted">No pieces match these filters.</p>';
+    return;
   }
+  grid.innerHTML = list.map(item => {
+    const wished = typeof isWished === "function" ? isWished(item.id) : false;
+    const onSale = item.sale != null;
+    return (
+      '<article class="product-card reveal in">' +
+        '<button class="product-media" data-open="' + item.id + '" aria-label="View ' + item.name + '">' +
+          '<img src="' + item.image + '" alt="' + item.name + '" loading="lazy" ' +
+          'onerror="this.onerror=null;this.src=\'' + item.fallback + '\'">' +
+          (item.tags && item.tags.length ? '<span class="tag">' + item.tags[0] + '</span>' : '') +
+        '</button>' +
+        '<button class="wish-btn' + (wished ? ' active' : '') + '" data-wish="' + item.id + '" aria-label="Wishlist">&#10084;</button>' +
+        '<div class="product-info">' +
+          '<span class="cat">' + item.cat + '</span>' +
+          '<h3>' + item.name + '</h3>' +
+          '<div class="price-row">' +
+            (onSale
+              ? '<span class="price">$' + item.sale + '</span><s class="muted">$' + item.price + '</s>'
+              : '<span class="price">$' + item.price + '</span>') +
+          '</div>' +
+          '<button class="add-btn" data-add="' + item.id + '">Add to cart</button>' +
+        '</div>' +
+      '</article>'
+    );
+  }).join("");
+}
 
-  // Draws the product grid
-  function render() {
-    const list = filtered();
-    if (countEl) countEl.textContent = list.length + (list.length === 1 ? ' product' : ' products');
+// Open the quick-view modal for one product.
+function openQuick(id) {
+  const modal = document.getElementById("quickModal");
+  const body = document.getElementById("modalBody");
+  const item = allProducts().find(p => p.id === id);
+  if (!modal || !body || !item) return;
+  body.innerHTML =
+    '<div class="modal-grid">' +
+      '<img src="' + item.image + '" alt="' + item.name + '" onerror="this.onerror=null;this.src=\'' + item.fallback + '\'">' +
+      '<div>' +
+        '<span class="cat">' + item.cat + '</span>' +
+        '<h2>' + item.name + '</h2>' +
+        '<p class="muted">' + (item.description || "") + '</p>' +
+        '<p class="price">$' + (item.sale != null ? item.sale : item.price) + '</p>' +
+        '<p class="muted">Sizes: ' + (item.sizes || []).join(", ") + '</p>' +
+        '<p class="muted">Colors: ' + (item.colors || []).join(", ") + '</p>' +
+        '<button class="btn btn-gold" data-add="' + item.id + '">Add to cart</button>' +
+      '</div>' +
+    '</div>';
+  modal.classList.add("open");
+}
 
-    if (!list.length) {
-      grid.innerHTML = '<div class="empty"><h3>No products found</h3><p class="muted">Try a different filter or search term.</p></div>';
-      return;
+function closeQuick() {
+  const modal = document.getElementById("quickModal");
+  if (modal) modal.classList.remove("open");
+}
+
+// Wire up all controls on the shop page.
+function bind() {
+  const cat = document.getElementById("filterCat");
+  const type = document.getElementById("filterType");
+  const sort = document.getElementById("sortBy");
+  const search = document.getElementById("searchBox");
+  const close = document.getElementById("modalClose");
+  const modal = document.getElementById("quickModal");
+
+  if (cat) cat.addEventListener("change", e => { state.cat = e.target.value; render(); });
+  if (type) type.addEventListener("change", e => { state.type = e.target.value; render(); });
+  if (sort) sort.addEventListener("change", e => { state.sort = e.target.value; render(); });
+  if (search) search.addEventListener("input", e => { state.q = e.target.value.trim(); render(); });
+  if (close) close.addEventListener("click", closeQuick);
+  if (modal) modal.addEventListener("click", e => { if (e.target === modal) closeQuick(); });
+
+  document.addEventListener("click", function (e) {
+    const open = e.target.closest("[data-open]");
+    if (open) return openQuick(open.getAttribute("data-open"));
+    const wish = e.target.closest("[data-wish]");
+    if (wish) {
+      const id = wish.getAttribute("data-wish");
+      if (typeof toggleWish === "function") toggleWish(id);
+      wish.classList.toggle("active");
     }
+    const add = e.target.closest("[data-add]");
+    if (add && typeof addToCart === "function") {
+      addToCart(add.getAttribute("data-add"), 1);
+    }
+  });
+}
 
-    grid.innerHTML = list.map((p, i) => {
-      const wished = Store.isWished(p.id);
-      return `
-        <article class="product-card reveal" style="transition-delay:${(i % 8) * 60}ms">
-          <div class="product-media">
-            ${p.tag ? `<span class="tag">${p.tag}</span>` : ''}
-            <button class="wish-btn ${wished ? 'active' : ''}" data-wish="${p.id}" aria-label="Add to wishlist">${wished ? '♥' : '♡'}</button>
-            <img src="${p.img}" alt="${p.name}" loading="lazy">
-          </div>
-          <div class="product-info">
-            <span class="cat">${p.category} · ${p.type}</span>
-            <h3>${p.name}</h3>
-            <div class="price-row">
-              <span class="price">$${p.price}${p.old ? `<s>$${p.old}</s>` : ''}</span>
-              <button class="add-btn" data-add="${p.id}">Add</button>
-            </div>
-            <button class="muted" data-quick="${p.id}" style="font-size:.8rem;margin-top:10px;text-decoration:underline">Quick view</button>
-          </div>
-        </article>`;
-    }).join('');
-
-    requestAnimationFrame(() => {
-      grid.querySelectorAll('.reveal').forEach(el => requestAnimationFrame(() => el.classList.add('in')));
-    });
+document.addEventListener("DOMContentLoaded", function () {
+  readParams();
+  if (state.cat) {
+    const cat = document.getElementById("filterCat");
+    if (cat) cat.value = state.cat;
   }
-
-  // Opens the quick view modal for a product
-  function openQuick(id) {
-    const p = Store.productById(id);
-    if (!p || !modal || !modalBody) return;
-    modalBody.innerHTML = `
-      <span class="cat muted">${p.category} · ${p.type}</span>
-      <h3>${p.name}</h3>
-      <p class="muted">${p.desc || 'A considered piece crafted for everyday luxury.'}</p>
-      <span class="price">$${p.price}${p.old ? `<s>$${p.old}</s>` : ''}</span>
-      <button class="btn btn-gold" data-add="${p.id}">Add to bag</button>`;
-    const img = modal.querySelector('img');
-    if (img) img.src = p.img;
-    modal.classList.add('open');
-  }
-
-  function closeQuick() {
-    modal?.classList.remove('open');
-  }
-
-  // Wires up all interactive controls on the page
-  function bind() {
-    [catSel, typeSel, sortSel].forEach(el => el?.addEventListener('change', render));
-    search?.addEventListener('input', render);
-
-    grid.addEventListener('click', e => {
-      const add = e.target.closest('[data-add]');
-      const wish = e.target.closest('[data-wish]');
-      const quick = e.target.closest('[data-quick]');
-      if (add) {
-        Store.addToCart(add.dataset.add, 1);
-        window.Toast?.('Added to your bag');
-      } else if (wish) {
-        const on = Store.toggleWish(wish.dataset.wish);
-        window.Toast?.(on ? 'Saved to wishlist' : 'Removed from wishlist');
-        render();
-      } else if (quick) {
-        openQuick(quick.dataset.quick);
-      }
-    });
-
-    modal?.addEventListener('click', e => {
-      if (e.target === modal) closeQuick();
-      const add = e.target.closest('[data-add]');
-      if (add) {
-        Store.addToCart(add.dataset.add, 1);
-        window.Toast?.('Added to your bag');
-        closeQuick();
-      }
-    });
-    modalClose?.addEventListener('click', closeQuick);
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQuick(); });
-  }
-
   bind();
   render();
-})();
+  if (state.id) openQuick(state.id);
+});

@@ -1,8 +1,8 @@
-/* ==========================================================
-   Home page: featured, best sellers, new arrivals, collections
-   ========================================================== */
+/* Homepage rendering: featured, best sellers, new arrivals and collections.
+   Reads from window.OUTFIT (see js/data.js). All data access is guarded so a
+   missing array never throws "Cannot read properties of undefined". */
 
-// Read the shared data safely. Falls back to empty arrays so a missing source never crashes.
+// Safely read the OUTFIT data with defaults.
 function data() {
   const o = window.OUTFIT || {};
   return {
@@ -11,86 +11,101 @@ function data() {
   };
 }
 
-// Build one product card (same markup/classes as before).
-function card(product) {
-  const wished = window.Store ? window.Store.isWished(product.id) : false;
-  const price = product.sale || product.price;
-  const tag = (product.tags && product.tags[0]) || '';
-  return `
-    <article class="product-card reveal">
-      <a href="shop.html?item=${product.id}" class="product-media">
-        <img src="${product.image}" alt="${product.name}" loading="lazy">
-        ${tag ? `<span class="tag">${tag}</span>` : ''}
-      </a>
-      <div class="product-info">
-        <span class="cat">${product.cat.type}</span>
-        <h3>${product.name}</h3>
-        <div class="price-row">
-          <span class="price">\u20B9${price.toLocaleString('en-IN')}</span>
-          ${product.sale ? `<s>\u20B9${product.price.toLocaleString('en-IN')}</s>` : ''}
-        </div>
-        <button class="add-btn ${wished ? 'active' : ''}" data-wish="${product.id}" aria-label="Add to wishlist">\u2665</button>
-      </div>
-    </article>`;
+// Render one product card. Uses the existing product-card markup classes.
+function card(item) {
+  const onSale = item.sale != null;
+  const wished = typeof isWished === "function" ? isWished(item.id) : false;
+  const tag = item.tags && item.tags.length ? item.tags[0] : "";
+  return (
+    '<article class="product-card reveal">' +
+      '<a class="product-media" href="shop.html?id=' + item.id + '">' +
+        '<img src="' + item.image + '" alt="' + item.name + '" loading="lazy" ' +
+        'onerror="this.onerror=null;this.src=\'' + item.fallback + '\'">' +
+        (tag ? '<span class="tag">' + tag + '</span>' : '') +
+      '</a>' +
+      '<button class="wish-btn' + (wished ? ' active' : '') + '" data-wish="' + item.id + '" aria-label="Add to wishlist">&#10084;</button>' +
+      '<div class="product-info">' +
+        '<span class="cat">' + item.cat + '</span>' +
+        '<h3>' + item.name + '</h3>' +
+        '<div class="price-row">' +
+          (onSale
+            ? '<span class="price">$' + item.sale + '</span><s class="muted">$' + item.price + '</s>'
+            : '<span class="price">$' + item.price + '</span>') +
+        '</div>' +
+      '</div>' +
+    '</article>'
+  );
+}
+
+// Fill a grid with cards for a list of products.
+function fill(el, list) {
+  if (!el) return;
+  el.innerHTML = list.map(card).join("");
+}
+
+// Pick products belonging to a collection id, or matching a tag.
+function pick(all, test, limit) {
+  return all.filter(test).slice(0, limit || 8);
 }
 
 function renderHome() {
-  const { products, collections } = data();
+  const d = data();
+  const all = d.products;
 
-  const featuredEl = document.getElementById('featured');
-  const bestEl = document.getElementById('best');
-  const newEl = document.getElementById('new');
-  const collEl = document.getElementById('collections');
+  // Featured: a mix of best-sellers first.
+  fill(document.getElementById("featured"), pick(all, p => p.collections.indexOf("best-sellers") !== -1, 8));
 
-  const featured = products.filter(p => p.tags.includes('Premium')).slice(0, 4);
-  const best = products.filter(p => p.tags.includes('Best Seller')).slice(0, 8);
-  const fresh = products.filter(p => p.collections.includes('new-arrivals')).slice(0, 8);
-  const homeCollections = collections.filter(c => ['best-sellers', 'trending', 'summer', 'winter', 'men', 'women', 'unisex', 'festive'].includes(c.id));
+  // Best sellers
+  fill(document.getElementById("best"), pick(all, p => (p.tags || []).indexOf("Best Seller") !== -1, 8));
 
-  if (featuredEl) featuredEl.innerHTML = featured.map(card).join('');
-  if (bestEl) bestEl.innerHTML = best.map(card).join('');
-  if (newEl) newEl.innerHTML = fresh.map(card).join('');
-  if (collEl) {
-    collEl.innerHTML = homeCollections.map(c => `
-      <a href="shop.html?collection=${c.id}" class="collection-card reveal">
-        <img src="${c.image}" alt="${c.name}" loading="lazy">
-        <div class="collection-info">
-          <h3>${c.name}</h3>
-          <p>${c.desc}</p>
-        </div>
-      </a>`).join('');
+  // New arrivals
+  fill(document.getElementById("new"), pick(all, p => p.collections.indexOf("new-arrivals") !== -1, 8));
+
+  // Collections grid
+  const coll = document.getElementById("collections");
+  if (coll) {
+    coll.innerHTML = d.collections.map(c => {
+      const count = all.filter(p => p.collections.indexOf(c.id) !== -1).length;
+      return (
+        '<a class="collection-card reveal" href="shop.html?collection=' + c.id + '">' +
+          '<div class="collection-info">' +
+            '<h3>' + c.name + '</h3>' +
+            '<p class="muted">' + c.description + '</p>' +
+            '<span class="muted">' + count + ' pieces</span>' +
+          '</div>' +
+        '</a>'
+      );
+    }).join("");
   }
 }
 
-// Wishlist toggles on the home cards.
+// Wishlist buttons on home cards.
 function bindWish() {
-  document.addEventListener('click', e => {
-    const btn = e.target.closest('[data-wish]');
-    if (!btn || !window.Store) return;
-    const id = btn.dataset.wish;
-    window.Store.toggleWish(id);
-    btn.classList.toggle('active', window.Store.isWished(id));
+  document.addEventListener("click", function (e) {
+    const btn = e.target.closest("[data-wish]");
+    if (!btn) return;
+    const id = btn.getAttribute("data-wish");
+    if (typeof toggleWish === "function") toggleWish(id);
+    btn.classList.toggle("active");
   });
 }
 
 // Newsletter form feedback.
 function bindNewsletter() {
-  const form = document.getElementById('newsletterForm');
+  const form = document.getElementById("newsletterForm");
   if (!form) return;
-  form.addEventListener('submit', e => {
+  form.addEventListener("submit", function (e) {
     e.preventDefault();
-    const input = form.querySelector('input[type="email"]');
-    const value = input ? input.value.trim() : '';
-    const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
-    const msg = form.querySelector('.form-msg') || form.appendChild(Object.assign(document.createElement('p'), { className: 'form-msg' }));
-    msg.classList.toggle('error', !valid);
-    msg.classList.toggle('success', valid);
-    msg.textContent = valid ? 'Thanks for subscribing!' : 'Please enter a valid email address.';
-    if (valid) form.reset();
+    const input = form.querySelector("input[type='email']");
+    const value = input ? input.value.trim() : "";
+    const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+    form.classList.toggle("error", !ok);
+    form.classList.toggle("success", ok);
+    if (ok) form.reset();
   });
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener("DOMContentLoaded", function () {
   renderHome();
   bindWish();
   bindNewsletter();
