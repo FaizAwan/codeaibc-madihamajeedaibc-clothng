@@ -1,87 +1,52 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Shop the Outfitly collection — men's, women's, formal, casual and luxury essentials.">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Shop | Outfitly</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css" />
 </head>
-<body class="page-shop">
+<body>
+  <div id="loader" class="loader"><div class="loader-mark">Outfitly</div></div>
 
-  <div class="page-loader" id="pageLoader">
-    <div class="loader-logo">Outfitly</div>
-    <div class="loader-line"></div>
-  </div>
+  <header id="siteHeader" class="site-header"></header>
 
-  <div id="site-header"></div>
-
-  <main class="shop-main">
-    <header class="shop-hero">
+  <main class="shop-page container">
+    <section class="shop-hero">
       <p class="eyebrow">The Collection</p>
-      <h1 id="shopTitle">All Pieces</h1>
-      <div class="category-tabs" id="categoryTabs" role="tablist">
-        <button data-collection="all" class="tab active" role="tab">All</button>
-        <button data-collection="men" class="tab" role="tab">Men</button>
-        <button data-collection="women" class="tab" role="tab">Women</button>
-        <button data-collection="new" class="tab" role="tab">New Arrivals</button>
-        <button data-collection="best" class="tab" role="tab">Best Sellers</button>
-        <button data-collection="casual" class="tab" role="tab">Casual</button>
-        <button data-collection="formal" class="tab" role="tab">Formal</button>
-        <button data-collection="luxury" class="tab" role="tab">Luxury Essentials</button>
-      </div>
-    </header>
+      <h1>Shop</h1>
+      <p class="muted">Refined pieces for everyday luxury.</p>
+    </section>
 
-    <div class="container shop-layout">
-      <aside class="filters" id="filters" aria-label="Product filters">
-        <div class="filter-group">
-          <h3>Size</h3>
-          <label><input type="checkbox" value="S"> S</label>
-          <label><input type="checkbox" value="M"> M</label>
-          <label><input type="checkbox" value="L"> L</label>
-          <label><input type="checkbox" value="XL"> XL</label>
-        </div>
-        <div class="filter-group">
-          <h3>Price</h3>
-          <label><input type="radio" name="price" value="all" checked> All prices</label>
-          <label><input type="radio" name="price" value="0-150"> Under $150</label>
-          <label><input type="radio" name="price" value="150-300"> $150 – $300</label>
-          <label><input type="radio" name="price" value="300-9999"> $300 and above</label>
-        </div>
-        <button class="btn btn-ghost btn-small" id="clearFilters" type="button">Clear filters</button>
-      </aside>
+    <section class="shop-toolbar">
+      <input id="searchBox" type="search" placeholder="Search products..." aria-label="Search products" />
+      <select id="filterCat" aria-label="Filter by category">
+        <option value="all">All categories</option>
+      </select>
+      <select id="filterType" aria-label="Filter by type">
+        <option value="all">All types</option>
+      </select>
+      <select id="sortBy" aria-label="Sort products">
+        <option value="featured">Featured</option>
+        <option value="price-asc">Price: low to high</option>
+        <option value="price-desc">Price: high to low</option>
+        <option value="name">Name A to Z</option>
+      </select>
+      <span id="resultCount" class="muted"></span>
+    </section>
 
-      <section class="shop-results">
-        <div class="shop-toolbar">
-          <input type="search" id="searchInput" class="search-input" placeholder="Search pieces…" aria-label="Search products">
-          <div class="sort-wrap">
-            <label for="sortSelect">Sort</label>
-            <select id="sortSelect">
-              <option value="featured">Featured</option>
-              <option value="price-asc">Price: Low to High</option>
-              <option value="price-desc">Price: High to Low</option>
-              <option value="name">Name A–Z</option>
-            </select>
-          </div>
-          <span class="result-count" id="resultCount"></span>
-        </div>
-        <div class="product-grid" id="productGrid"></div>
-        <p class="empty-state" id="emptyState" hidden>No pieces match your filters.</p>
-      </section>
-    </div>
+    <section id="shop-grid" class="product-grid" aria-live="polite"></section>
   </main>
 
-  <!-- QUICK VIEW MODAL -->
-  <div class="modal" id="quickView" aria-hidden="true" role="dialog" aria-modal="true">
-    <div class="modal-backdrop" data-close></div>
-    <div class="modal-card" id="quickViewBody"></div>
+  <div id="quickModal" class="modal" aria-hidden="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-panel" role="dialog" aria-modal="true">
+      <button id="modalClose" class="modal-close" aria-label="Close">&times;</button>
+      <div id="modalBody"></div>
+    </div>
   </div>
 
-  <div id="site-footer"></div>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div id="toast" class="toast"></div>
 
   <script src="js/data.js"></script>
   <script src="js/store.js"></script>

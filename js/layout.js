@@ -1,130 +1,138 @@
-/* Shared layout: logo, header, mega menu, mobile nav, footer, loader, reveal animations */
+/* Shared layout: logo, header, mobile nav, mega menu, footer, loader, toast and counters */
 (function () {
-  const LOGO = '<a href="index.html" class="logo" aria-label="Outfitly home"><span class="logo-word">OUTFITLY</span><span class="logo-rule"></span></a>';
+  const LOGO = '<span class="logo-word">Out<em>fit</em>ly</span><span class="logo-rule"></span>';
 
-  const header = `
-  <header class="site-header" id="siteHeader">
-    <div class="header-inner">
-      <button class="icon-btn nav-toggle" id="navToggle" aria-label="Open menu"><span></span><span></span></button>
-      <nav class="main-nav" id="mainNav" aria-label="Primary">
-        <div class="nav-item has-mega">
-          <a href="shop.html">Shop</a>
-          <div class="mega">
-            <div class="mega-col">
-              <h4>Men</h4>
-              <a href="shop.html?cat=men&type=formal">Formal Wear</a>
-              <a href="shop.html?cat=men&type=casual">Casual Wear</a>
-              <a href="shop.html?cat=men">Men's Collection</a>
-            </div>
-            <div class="mega-col">
-              <h4>Women</h4>
-              <a href="shop.html?cat=women&type=formal">Formal Wear</a>
-              <a href="shop.html?cat=women&type=casual">Casual Wear</a>
-              <a href="shop.html?cat=women">Women's Collection</a>
-            </div>
-            <div class="mega-col">
-              <h4>Discover</h4>
-              <a href="shop.html?sort=new">New Arrivals</a>
-              <a href="shop.html?sort=best">Best Sellers</a>
-              <a href="shop.html?cat=essentials">Luxury Essentials</a>
+  // Injects the header markup into the page
+  function buildHeader() {
+    const page = location.pathname.split('/').pop() || 'index.html';
+    const link = (href, label) =>
+      `<a href="${href}" class="${page === href ? 'active' : ''}">${label}</a>`;
+
+    const header = document.createElement('header');
+    header.className = 'site-header';
+    header.id = 'siteHeader';
+    header.innerHTML = `
+      <div class="container header-inner">
+        <a href="index.html" class="logo logo-link" aria-label="Outfitly home">${LOGO}</a>
+        <nav class="nav" id="mainNav">
+          ${link('index.html', 'Home')}
+          <div class="has-mega">
+            <button class="nav-btn" aria-haspopup="true">Collections ▾</button>
+            <div class="mega">
+              <div><h4>Women</h4><a href="shop.html?cat=Women">Dresses</a><a href="shop.html?cat=Women">Outerwear</a><a href="shop.html?cat=Women">Knitwear</a></div>
+              <div><h4>Men</h4><a href="shop.html?cat=Men">Tailoring</a><a href="shop.html?cat=Men">Shirts</a><a href="shop.html?cat=Men">Denim</a></div>
+              <div><h4>Accessories</h4><a href="shop.html?cat=Accessories">Bags</a><a href="shop.html?cat=Accessories">Jewellery</a><a href="shop.html?cat=Accessories">Eyewear</a></div>
             </div>
           </div>
+          ${link('shop.html', 'Shop')}
+          ${link('about.html', 'About')}
+        </nav>
+        <div class="header-actions">
+          <a href="shop.html" class="icon-btn" aria-label="Wishlist">♡<span class="badge" id="wish-count">0</span></a>
+          <a href="shop.html" class="icon-btn" aria-label="Bag">🛍<span class="badge" id="cart-count">0</span></a>
+          <button class="nav-toggle" id="navToggle" aria-label="Menu"><span></span><span></span><span></span></button>
         </div>
-        <a href="shop.html?cat=men">Men</a>
-        <a href="shop.html?cat=women">Women</a>
-        <a href="about.html">Our House</a>
-        <a href="contact.html">Contact</a>
-      </nav>
-      ${LOGO}
-      <div class="header-actions">
-        <a href="shop.html" class="icon-btn" aria-label="Search">&#x2315;</a>
-        <a href="wishlist.html" class="icon-btn" aria-label="Wishlist">&#9825;<span class="badge" id="wish-count">0</span></a>
-        <a href="cart.html" class="icon-btn" aria-label="Cart">&#9633;<span class="badge" id="cart-count">0</span></a>
-      </div>
-    </div>
-  </header>`;
+      </div>`;
+    document.body.prepend(header);
 
-  const footer = `
-  <footer class="site-footer">
-    <div class="footer-grid">
-      <div>
-        ${LOGO}
-        <p class="muted">Timeless style. Unmatched elegance. Crafted in Milan and Florence since 1989.</p>
-      </div>
-      <div>
-        <h4>Shop</h4>
-        <a href="shop.html?cat=men">Men</a>
-        <a href="shop.html?cat=women">Women</a>
-        <a href="shop.html?sort=new">New Arrivals</a>
-        <a href="shop.html?sort=best">Best Sellers</a>
-      </div>
-      <div>
-        <h4>House</h4>
-        <a href="about.html">About Us</a>
-        <a href="contact.html">Contact</a>
-        <a href="account.html">My Account</a>
-        <a href="track.html">Order Tracking</a>
-      </div>
-      <div>
-        <h4>Connect</h4>
-        <a href="mailto:hello@outfitly.com">hello@outfitly.com</a>
-        <a href="https://wa.me/390000000000" target="_blank" rel="noopener">WhatsApp</a>
-        <a href="https://instagram.com" target="_blank" rel="noopener">Instagram</a>
-      </div>
-    </div>
-    <p class="copy">&copy; ${new Date().getFullYear()} Outfitly. All rights reserved.</p>
-  </footer>`;
+    const loader = document.createElement('div');
+    loader.className = 'loader';
+    loader.id = 'loader';
+    loader.innerHTML = `<div class="loader-mark">OUTFITLY</div>`;
+    document.body.prepend(loader);
+  }
 
-  const loader = `<div class="loader" id="loader"><div class="loader-mark">OUTFITLY</div></div>`;
+  // Injects the footer markup
+  function buildFooter() {
+    const footer = document.createElement('footer');
+    footer.className = 'site-footer';
+    footer.innerHTML = `
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <a href="index.html" class="logo">${LOGO}</a>
+            <p class="muted" style="margin-top:18px;max-width:280px">Considered essentials and statement pieces for modern wardrobes.</p>
+          </div>
+          <div><h5>Shop</h5><ul><li><a href="shop.html">All Products</a></li><li><a href="shop.html?cat=Women">Women</a></li><li><a href="shop.html?cat=Men">Men</a></li><li><a href="shop.html?cat=Accessories">Accessories</a></li></ul></div>
+          <div><h5>Company</h5><ul><li><a href="about.html">Our Story</a></li><li><a href="index.html#newsletter">Newsletter</a></li><li><a href="about.html">Careers</a></li></ul></div>
+          <div><h5>Help</h5><ul><li><a href="about.html">Shipping</a></li><li><a href="about.html">Returns</a></li><li><a href="about.html">Contact</a></li></ul></div>
+        </div>
+        <div class="footer-bottom"><span>© ${new Date().getFullYear()} Outfitly. All rights reserved.</span><span>Crafted with care</span></div>
+      </div>`;
+    document.body.appendChild(footer);
+  }
 
-  document.body.insertAdjacentHTML('afterbegin', loader + header);
-  document.body.insertAdjacentHTML('beforeend', footer);
+  // Adds a toast element used for quick notifications
+  function buildToast() {
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.id = 'toast';
+    document.body.appendChild(t);
+  }
 
-  const siteHeader = document.getElementById('siteHeader');
-  const onScroll = () => siteHeader.classList.toggle('scrolled', window.scrollY > 40);
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
+  // Adds or removes the scrolled state of the header
+  function onScroll() {
+    const h = document.getElementById('siteHeader');
+    if (!h) return;
+    h.classList.toggle('scrolled', window.scrollY > 40);
+  }
 
-  const navToggle = document.getElementById('navToggle');
-  const mainNav = document.getElementById('mainNav');
-  navToggle.addEventListener('click', () => {
-    const open = mainNav.classList.toggle('open');
-    navToggle.classList.toggle('active', open);
-  });
-
+  // Refreshes the cart and wishlist counters
   function updateCounts() {
     const c = document.getElementById('cart-count');
     const w = document.getElementById('wish-count');
     if (c) c.textContent = window.Store.cartCount();
     if (w) w.textContent = window.Store.getWishlist().length;
   }
-  window.addEventListener('outfit:update', updateCounts);
-  updateCounts();
 
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((e) => {
-      if (e.isIntersecting) {
-        e.target.classList.add('in-view');
-        io.unobserve(e.target);
-      }
-    });
-  }, { threshold: 0.12 });
-  document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
-
-  window.addEventListener('load', () => {
-    setTimeout(() => document.getElementById('loader').classList.add('hide'), 450);
-  });
-  window.Toast = function (msg) {
-    let t = document.getElementById('toast');
-    if (!t) {
-      t = document.createElement('div');
-      t.id = 'toast';
-      t.className = 'toast';
-      document.body.appendChild(t);
-    }
+  // Shows a short notification message
+  function Toast(msg) {
+    const t = document.getElementById('toast');
+    if (!t) return;
     t.textContent = msg;
     t.classList.add('show');
-    clearTimeout(window.__toastTimer);
-    window.__toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
-  };
+    clearTimeout(Toast._timer);
+    Toast._timer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+  window.Toast = Toast;
+
+  // Mobile menu toggle
+  function bindNav() {
+    const toggle = document.getElementById('navToggle');
+    const nav = document.getElementById('mainNav');
+    toggle?.addEventListener('click', () => {
+      toggle.classList.toggle('open');
+      nav.classList.toggle('open');
+    });
+  }
+
+  // Scroll reveal for elements with .reveal
+  function bindReveal() {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if (en.isIntersecting) {
+          en.target.classList.add('in');
+          io.unobserve(en.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal:not(.in)').forEach(el => io.observe(el));
+  }
+
+  function init() {
+    buildHeader();
+    buildFooter();
+    buildToast();
+    bindNav();
+    updateCounts();
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('storage', updateCounts);
+    window.addEventListener('store:change', updateCounts);
+    setTimeout(() => document.getElementById('loader')?.classList.add('hide'), 500);
+    bindReveal();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
 })();
