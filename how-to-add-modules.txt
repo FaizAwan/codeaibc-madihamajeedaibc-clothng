@@ -1,0 +1,17 @@
+Add these lines to index.html, shop.html and about.html, placed after the existing js/layout.js script tag and before any page-specific script:
+
+<script src="js/modules/product.js"></script>
+<script src="js/modules/cart.js"></script>
+<script src="js/modules/search.js"></script>
+<script src="js/modules/newsletter.js"></script>
+<script src="js/modules/wishlist.js"></script>
+<script src="js/modules/modules.js"></script>
+
+On shop.html, keep js/shop.js after these. On index.html, keep js/home.js after these. The home newsletter form uses home.js's handler, and newsletter.js skips forms it has already bound, so they do not conflict.
+
+Optional markup hooks:
+- Any element with data-open-cart opens the cart drawer.
+- Any element with data-open-search opens the search overlay.
+- Add an element with id="wishlist-grid" (and optionally id="wishlist-count") to a wishlist.html page to render saved items.
+
+Add these styles to css/style.css for the drawer, overlay and search panel: .cart-overlay, .cart-drawer (position fixed, right:0, transform translateX(100%), and .open sets translateX(0)), .search-overlay, .search-panel, .search-results. The existing .product-card, .wish-btn, .price and .add-btn classes already cover the card markup.
